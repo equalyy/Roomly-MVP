@@ -1,0 +1,6 @@
+# Правила хранения файлов в Git: ZIP остаются двоичными, CMD сохраняет CRLF,
+# Unix-запускатели используют LF для корректной работы после скачивания.
+*.zip -text -diff
+*.cmd -text whitespace=cr-at-eol
+*.sh text eol=lf
+*.command text eol=lf
