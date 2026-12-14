@@ -1,0 +1,15 @@
+{#
+  Общая страница ошибок HTTP 400, 404 и 413. Обработчик в create_app
+  передаёт код и понятное пояснение; общий каркас берётся из base.html.
+#}{% extends 'base.html' %}
+{% block title %}Ошибка {{ error.code }} — Roomly{% endblock %}
+{% block content %}
+  <div class="empty-state error-page">
+    <p class="eyebrow">ОШИБКА {{ error.code }}</p>
+    <h1>{{ 'Страница не найдена' if error.code == 404 else 'Не удалось выполнить запрос' }}</h1>
+{#
+  Текст ошибки выводится с экранированием, как и остальные пользовательские значения Jinja.
+#}    <p>{{ error.description }}</p>
+    <a class="button primary" href="{{ url_for('web.search') }}">Вернуться к поиску →</a>
+  </div>
+{% endblock %}

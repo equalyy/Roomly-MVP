@@ -1,0 +1,48 @@
+{
+  "version": "1.0.0",
+  "source_commit": "2efb36c435afbfaff3fb5efed773860957ab1a41",
+  "assets": [
+    {
+      "filename": "Roomly-1.0.0-linux-aarch64.zip",
+      "target": "linux-aarch64",
+      "bytes": 66785099,
+      "sha256": "e9da6aadebd9639ccb6a4f14b642f72b068fed540f6cf29c71d44facc6e3c4b1"
+    },
+    {
+      "filename": "Roomly-1.0.0-linux-x86_64.zip",
+      "target": "linux-x86_64",
+      "bytes": 80814340,
+      "sha256": "aa9d0c6a4ee6241218e7678d2828bf9804d83ea9e55f3e790a2d210de49a1589"
+    },
+    {
+      "filename": "Roomly-1.0.0-macos-aarch64.zip",
+      "target": "macos-aarch64",
+      "bytes": 48538171,
+      "sha256": "09b2f58e598d313b6445464e42100f2af6cefae47c1db7d7b6aafe5039111b58"
+    },
+    {
+      "filename": "Roomly-1.0.0-macos-x86_64.zip",
+      "target": "macos-x86_64",
+      "bytes": 48796367,
+      "sha256": "478ba9dcd248e4ea75ec49a905ce75f68a54900724830f58e3e38325930a3e2a"
+    },
+    {
+      "filename": "Roomly-1.0.0-windows-aarch64.zip",
+      "target": "windows-aarch64",
+      "bytes": 28601207,
+      "sha256": "1c35ca9c4d6982cf182ebac918b4e00578cafe58ec854375ed2acc3d5d700433"
+    },
+    {
+      "filename": "Roomly-1.0.0-windows-i686.zip",
+      "target": "windows-i686",
+      "bytes": 32059846,
+      "sha256": "796b065096a9e61adfbc944afdd2c34b13a63172f804e572b477306c89d2bde3"
+    },
+    {
+      "filename": "Roomly-1.0.0-windows-x86_64.zip",
+      "target": "windows-x86_64",
+      "bytes": 34041850,
+      "sha256": "453c235beb9ce5d4c5db0dd327201eb7f3b86424980d94f9c5dcd62ca4059b61"
+    }
+  ]
+}

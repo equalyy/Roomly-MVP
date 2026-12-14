@@ -1,0 +1,108 @@
+{#
+  Журнал всех бронирований с фильтрами. views.find_bookings готовит выборку
+  для страницы и выгрузки CSV по одинаковым правилам.
+#}{% extends 'base.html' %}{% from 'macros.html' import input, error, status, empty with context %}
+{% block title %}Журнал бронирований — Roomly{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ИСТОРИЯ И ПРЕДСТОЯЩИЕ ВСТРЕЧИ</p>
+      <h1>
+        Журнал бронирований<span class="yellow-dot">.</span>
+      </h1>
+      <p class="subtitle">Все записи, их участники и статус в одном списке.</p>
+    </div>
+    <a class="button primary" href="{{ url_for('web.booking_form') }}">＋ Новая бронь</a>
+  </div>
+{#
+  Фильтры передаются через URL: период включительно, комната, статус и поиск по тексту.
+#}  <form method="get" class="journal-filters">
+    <div class="journal-filter-grid">
+      {{ input(form, errors, 'from_date', 'Дата с', 'date', required=false) }}{{ input(form, errors, 'to_date', 'Дата по', 'date', required=false) }}
+      <div class="field">
+        <label for="resource_id">Комната</label>
+        <select id="resource_id" name="resource_id">
+          <option value="">Все комнаты</option>
+          {% for resource in resources %}
+            <option value="{{ resource.id }}"
+                    {{ 'selected' if form.get("resource_id") == resource.id|string }}>{{ resource.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="status">Статус</label>
+        <select id="status" name="status">
+          <option value="">Все статусы</option>
+          {% for value,label in [('upcoming','Предстоит'),('ongoing','Сейчас'),('finished','Завершено'),('cancelled','Отменено')] %}
+            <option value="{{ value }}" {{ 'selected' if form.get("status") == value }}>{{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="journal-search">
+      <label class="sr-only" for="q">Имя, контакт или цель</label>
+      <input type="search"
+             name="q"
+             id="q"
+             value="{{ form.get('q', '') }}"
+             placeholder="Имя, контакт или цель встречи">
+      <button class="button dark">Применить</button>
+      <a class="text-button" href="{{ url_for('web.bookings') }}">Сбросить</a>
+    </div>
+  </form>
+  <div class="section-heading">
+    <h2>
+      Бронирования <span class="count">{{ bookings|length }}</span>
+    </h2>
+{#
+  Ссылка CSV сохраняет текущие фильтры через urlencode.
+#}    <div class="journal-export"><span class="muted">Даты периода включительно · МСК</span><a class="button secondary small-button" href="{{ url_for('web.bookings_export') }}?{{ form|urlencode }}">Выгрузить CSV ↓</a></div>
+  </div>
+  {% if bookings %}
+    <div class="table-container">
+      <table class="booking-table">
+        <thead>
+          <tr>
+            <th>Комната / цель</th>
+            <th>Дата и время</th>
+            <th>Инициатор</th>
+            <th>Участники</th>
+            <th>Статус</th>
+            <th>
+              <span class="sr-only">Действие</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+{#
+  Таблица отображает найденные записи; макрос status вычисляет русскую подпись состояния.
+#}          {% for booking in bookings %}
+            <tr>
+              <td>
+                <a class="table-title"
+                   href="{{ url_for('web.booking_detail',booking_id=booking.id) }}">{{ booking.resource_name }}</a><span class="table-description">{{ booking.purpose }}</span>
+              </td>
+              <td>
+                <strong>{{ booking.local_date|ru_date }} {{ booking.local_date[:4] }}</strong><span class="table-description">{{ booking.start_at|clock }} — {{ booking.end_at|clock }}</span>
+              </td>
+              <td>
+                <span>{{ booking.organizer }}</span><span class="table-description">{{ booking.contact }}</span>
+              </td>
+              <td>{{ booking.participants }} чел.</td>
+              <td>{{ status(booking) }}</td>
+              <td>
+                <a class="row-arrow"
+                   aria-label="Открыть бронирование {{ booking.id }}"
+                   href="{{ url_for('web.booking_detail',booking_id=booking.id) }}">→</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ empty('Записей пока нет', 'Создайте бронирование или измените фильтры поиска.', url_for('web.booking_form') , 'Новая бронь') }}
+  {% endif %}
+{% endblock %}

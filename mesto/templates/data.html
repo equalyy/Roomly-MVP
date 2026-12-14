@@ -1,0 +1,54 @@
+{#
+  Управление данными: общий экспорт и полная очистка. Сервер передаёт количество записей.
+  Подтверждение очистки связано с app.js и маршрутами clear_prepare/data_clear во views.py.
+#}{% extends 'base.html' %}
+{% block title %}Выгрузка и очистка — Roomly{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">УПРАВЛЕНИЕ СОХРАНЁННЫМИ ДАННЫМИ</p>
+      <h1>Выгрузка и очистка<span class="yellow-dot">.</span></h1>
+      <p class="subtitle">Сохраните копию записей или начните работу с пустой базой.</p>
+    </div>
+  </div>
+  <div class="data-panels">
+{#
+  Одна ссылка выгружает CSV, JSON и сохранённые фотографии в общем ZIP.
+#}    <section class="form-panel data-export-panel">
+      <span class="data-panel-icon" aria-hidden="true">↓</span>
+      <h2>Выгрузить данные</h2>
+      <p class="data-description">Скачайте все комнаты, рабочие места и бронирования, включая отключённые, отменённые и завершённые записи.</p>
+      <dl class="data-counts"><div><dt>Комнаты и места</dt><dd>{{ room_count }}</dd></div><div><dt>Бронирования</dt><dd>{{ booking_count }}</dd></div></dl>
+      <p class="data-description">ZIP содержит таблицы CSV для Excel, JSON с исходными данными и сохранённые фотографии комнат.</p>
+      <a class="button primary" href="{{ url_for('web.data_export') }}">Выгрузить все данные ↓</a>
+      <a class="data-import-link" href="{{ url_for('web.data_import') }}">Перейти к импорту →</a>
+    </section>
+{#
+  Кнопка только открывает подтверждение; сама по себе записи не удаляет.
+#}    <section class="form-panel data-clear-panel">
+      <span class="data-panel-icon" aria-hidden="true">×</span>
+      <h2>Полная очистка</h2>
+      <p class="data-description">Будут удалены все бронирования и весь справочник комнат, включая рабочие места. Это действие нельзя отменить.</p>
+      <p class="data-description">Перед удалением можно скачать копию данных. Очистка потребует подтверждения после трёхсекундного отсчёта.</p>
+      <button type="button" class="button danger-outline" id="clear-open">Очистить все данные</button>
+    </section>
+  </div>
+{#
+  app.js сначала запрашивает одноразовый токен и запускает трёхсекундный отсчёт.
+#}  <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
+    <div class="dialog-icon clear-icon" aria-hidden="true">!</div>
+    <h2 id="clear-title">Удалить все данные?</h2>
+    <p id="clear-description">Все комнаты, рабочие места и бронирования будут удалены безвозвратно. Чтобы сохранить записи, сначала скачайте их выгрузку.</p>
+    <p class="clear-wait" id="clear-status" role="status" aria-live="polite">Подтвердить удаление можно через 3 с.</p>
+    <form method="post" action="{{ url_for('web.data_clear') }}" id="clear-form" data-prepare-url="{{ url_for('web.clear_prepare') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{#
+  Токен и задержка повторно проверяются сервером, независимо от доступности кнопки в браузере.
+#}      <input type="hidden" name="confirmation_token" id="clear-token" value="">
+      <div class="form-actions">
+        <button type="button" class="button secondary" id="clear-cancel">Отмена</button>
+        <button type="submit" class="button clear-confirm" id="clear-submit" disabled>Удалить всё · 3 с</button>
+      </div>
+    </form>
+  </dialog>
+{% endblock %}

@@ -1,0 +1,168 @@
+{#
+  Главный экран поиска. views.search передаёт условия, комнаты, доступность, статистику
+  и план дня; готовые обложки и элементы формы берутся из macros.html.
+#}{% extends 'base.html' %}
+{% from 'macros.html' import input, error, time_select, resource_art, empty %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ХОРОШЕЙ РАБОТЕ НУЖНО СВОЁ МЕСТО</p>
+      <h1>
+        Найти пространство<span class="yellow-dot">.</span>
+      </h1>
+      <p class="subtitle">Для больших идей, командных встреч и работы в своём ритме.</p>
+    </div>
+    <a class="button dark" href="{{ url_for('web.booking_form') }}"><span>＋</span> Новая бронь</a>
+  </div>
+{#
+  Приветственный баннер и число активных пространств из серверной статистики.
+#}  <section class="welcome">
+    <div class="welcome-copy">
+      <div class="welcome-label">
+        <span class="live-dot"></span> ВАШЕ ПРОСТРАНСТВО ДЛЯ РАБОТЫ
+      </div>
+      <h2>
+        Больше фокуса.
+        <br>
+        Меньше суеты.
+      </h2>
+      <p>
+        Выберите место. Забронируйте время.
+        <br>
+        Сосредоточьтесь на главном.
+      </p>
+      <a href="#search-form" class="welcome-link">Подобрать пространство <span>→</span></a>
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+      <div class="welcome-ring ring-one"></div>
+      <div class="welcome-ring ring-two"></div>
+      <div class="welcome-block block-one">
+        <span>R</span>
+      </div>
+      <div class="welcome-block block-two"></div>
+      <div class="welcome-line"></div>
+      <span class="art-plus plus-one">+</span><span class="art-plus plus-two">+</span>
+    </div>
+    <div class="welcome-count">
+      <strong>{{ stats.total }}</strong><span>активных
+        <br>
+      комнат</span>
+    </div>
+  </section>
+{#
+  GET-форма сохраняет фильтры в адресе; проверка времени и вместимости выполняется сервером.
+#}  <form method="get" class="search-panel" id="search-form">
+    <div class="search-fields">
+      {{ input(form, errors, 'date', 'Дата', 'date') }}{{ time_select(form, errors, 'start', 'С', time_slots[:-1]) }}{{ time_select(form, errors, 'end', 'До', time_slots[1:]) }}{{ input(form, errors, 'participants', 'Участники', 'number', min='1') }}
+      <button class="button primary search-submit" type="submit">
+        Найти <span>→</span>
+      </button>
+    </div>
+    <div class="filter-bottom">
+      <div class="segmented" role="group" aria-label="Тип комнаты">
+        {% for value, label in [('all','Все пространства'),('room','Переговорные'),('desk','Рабочие места')] %}
+          <label>
+            <input type="radio"
+                   name="kind"
+                   value="{{ value }}"
+                   {{ 'checked' if form.kind == value }}><span>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <label class="checkbox">
+        <input type="checkbox"
+               name="only_available"
+               value="1"
+               {{ 'checked' if form.get("only_available") == '1' }}>Только свободные
+      </label>
+      <span class="time-hint">Время по Москве · шаг 30 мин</span>
+    </div>
+    <div class="resource-search">
+      <label class="sr-only" for="q">Поиск по названию или описанию</label>
+      <span aria-hidden="true">⌕</span>
+      <input type="search"
+             id="q"
+             name="q"
+             value="{{ form.q }}"
+             placeholder="Название или описание пространства">
+      <button type="submit" class="text-button">Применить →</button>
+    </div>
+  </form>
+  <div class="discovery-layout">
+{#
+  Карточки показывают найденные комнаты, статус выбранного интервала и ссылки бронирования.
+#}    <section class="resource-results">
+      <div class="section-heading">
+        <h2>
+          Пространства <span class="count">{{ resources|length }}</span>
+        </h2>
+        <span class="muted">{{ available|length }} свободно на выбранное время</span>
+      </div>
+      {% if errors %}
+        {{ empty('Уточните условия поиска', 'Проверьте дату, время и количество участников в форме выше.') }}
+      {% elif resources %}
+        <div class="resource-grid">
+          {% for resource in resources %}
+            <article class="resource-card">
+              <div class="card-visual">
+                {{ resource_art(resource, photo_map.get(resource.id, [])) }}<span class="availability {{ 'busy' if resource.id not in available }}"><span></span>{{ 'Свободно' if resource.id in available else 'Занято' }}</span><span class="capacity-tag">{{ resource.capacity }} {{ 'чел.' }}</span>
+              </div>
+              <div class="card-content">
+                <div class="card-type">{{ 'ПЕРЕГОВОРНАЯ' if resource.kind == 'room' else 'РАБОЧЕЕ МЕСТО' }}</div>
+                <h3>{{ resource.name }}</h3>
+                <p>{{ resource.description }}</p>
+                <div class="card-footer">
+                  <span class="card-slot">{{ form.start }} — {{ form.end }}</span>
+                  {% if resource.id in available %}
+                    <a class="book-button"
+                       href="{{ url_for('web.booking_form', resource_id=resource.id, date=form.date, start=form.start, end=form.end, participants=form.participants) }}">Забронировать <span>→</span></a>
+                  {% else %}
+                    <a class="text-button"
+                       href="{{ url_for('web.calendar', date=form.date) }}">Выбрать время →</a>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        {{ empty('Подходящих пространств пока нет', 'Измените условия поиска или добавьте новую комнату.', url_for('web.resource_form') , 'Добавить комнату') }}
+      {% endif %}
+    </section>
+{#
+  До пяти действующих встреч выбранного дня и ссылка на полный календарь.
+#}    <aside class="day-panel">
+      <div class="section-heading">
+        <h2>Планы на день</h2>
+        <span class="calendar-icon">▦</span>
+      </div>
+      <div class="day-date">
+        {{ selected_day|ru_date }}<span>Московское время</span>
+      </div>
+      {% if agenda %}
+        <div class="agenda">
+          {% for booking in agenda %}
+            <a class="agenda-item"
+               href="{{ url_for('web.booking_detail', booking_id=booking.id) }}"><span class="agenda-dot"></span><span class="agenda-time">{{ booking.start_at|clock }} — {{ booking.end_at|clock }}</span><strong>{{ booking.resource_name }}</strong><span class="agenda-purpose">{{ booking.purpose }}</span><span class="agenda-person">{{ booking.participants }} чел. · {{ booking.organizer }}</span></a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="agenda-empty">
+          <span>☀</span>
+          <h3>День открыт для идей</h3>
+          <p>На эту дату пока нет действующих бронирований.</p>
+        </div>
+      {% endif %}
+      <a class="day-link"
+         href="{{ url_for('web.calendar', date=selected_day) }}">Открыть календарь <span>→</span></a>
+      <div class="rules-note">
+        <span>◷</span>
+        <p>
+          Одна встреча — один интервал.
+          <br>
+          Соседние бронирования разрешены.
+        </p>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{#
+  Общий каркас страниц: подключает локальные CSS и JavaScript, выводит меню, часы,
+  уведомления, нижнюю строку и окно подтверждения. Остальные страницы заполняют блок content.
+#}<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#20211e">
+    <meta name="description"
+          content="Roomly — локальная система бронирования переговорных комнат и рабочих мест.">
+    <title>
+      {% block title %}Roomly — бронирование пространств{% endblock %}
+    </title>
+    <link rel="icon"
+          href="{{ url_for('static', filename='favicon.png') }}"
+          type="image/png">
+{#
+  Локальные стили и скрипт доступны офлайн; defer запускает app.js после разбора HTML.
+#}    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Перейти к содержимому</a>
+{#
+  Параметр page приходит из views.py и выделяет текущую ссылку навигации.
+#}    <aside class="sidebar">
+      <a class="brand"
+         href="{{ url_for('web.search') }}"
+         aria-label="Roomly — главная"><span class="brand-symbol">R</span><span>Roomly<span class="brand-caption">пространство для работы</span></span></a>
+      <div class="office">
+        <span class="office-icon">▦</span>
+        <div>
+          Наше пространство<small>Локальный диспетчер</small>
+        </div>
+        <span class="office-dot"></span>
+      </div>
+      <div class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav aria-label="Главная навигация">
+        <a href="{{ url_for('web.search') }}"
+           class="nav-link {{ 'selected' if page == 'search' }}"
+           {% if page == 'search' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">⌕</span>Найти пространство<span class="nav-arrow">→</span></a>
+        <a href="{{ url_for('web.calendar') }}"
+           class="nav-link {{ 'selected' if page == 'calendar' }}"
+           {% if page == 'calendar' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▦</span>Календарь</a>
+        <a href="{{ url_for('web.bookings') }}"
+           class="nav-link {{ 'selected' if page == 'bookings' }}"
+           {% if page == 'bookings' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">≡</span>Журнал бронирований</a>
+        <a href="{{ url_for('web.resources') }}"
+           class="nav-link {{ 'selected' if page == 'resources' }}"
+           {% if page == 'resources' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">⊞</span>Комнаты</a>
+        <a href="{{ url_for('web.data_import') }}"
+           class="nav-link {{ 'selected' if page == 'import' }}"
+           {% if page == 'import' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">↓</span>Импорт данных</a>
+        <a href="{{ url_for('web.data_management') }}"
+           class="nav-link {{ 'selected' if page == 'data' }}"
+           {% if page == 'data' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">↓</span>Выгрузка и очистка</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="hours">
+          <span>Время для ваших идей</span><strong>08:00 — 20:00</strong><small>Ежедневно · Москва, UTC+3</small>
+        </div>
+        <div class="operator">
+          <span class="avatar">ЛД</span>
+          <div>
+            Локальный оператор<small>Один диспетчер</small>
+          </div>
+          <span class="operator-dot"></span>
+        </div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header class="topbar">
+        <div class="breadcrumb">
+          Пространство <span>/</span> <strong>{{ {'search':'Поиск комнат','calendar':'Календарь','bookings':'Бронирования','resources':'Комнаты','import':'Импорт данных','data':'Выгрузка и очистка'}.get(page, 'Roomly') }}</strong>
+        </div>
+{#
+  Атрибуты data-* передают app.js серверное время и адрес синхронизации часов.
+#}        <div class="topbar-date">
+          <span class="live-dot"></span><time id="moscow-date" datetime="{{ now.isoformat() }}">{{ now.date().isoformat()|ru_date }} {{ now.year }}</time><span class="moscow-time"><time id="moscow-clock" datetime="{{ now.isoformat() }}" data-server-time="{{ now.isoformat() }}" data-clock-url="{{ url_for('web.clock') }}" aria-label="Текущее московское время">{{ now.strftime('%H:%M') }}</time><span class="timezone">МСК</span></span>
+        </div>
+      </header>
+      <main id="content" tabindex="-1">
+{#
+  Flash-сообщения Flask показывают результат предыдущего действия после перенаправления.
+#}        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}" role="status">
+              <span>{{ '✓' if category == 'success' else '!' }}</span>{{ message }}
+            </div>
+          {% endfor %}
+        {% endwith %}
+{#
+  Сюда подставляется содержимое дочерней страницы.
+#}        {% block content %}{% endblock %}
+      </main>
+      <footer class="footer">
+        <span>Roomly · Всё начинается с пространства.</span><span>Учебный MVP · Данные примеров вымышлены</span>
+{#
+  Кнопка остановки доступна только при запуске через локальный START-файл.
+#}        {% if config.get('MANAGED_LAUNCH') %}
+          <form method="post" action="{{ url_for('web.launcher_stop') }}" data-confirm="Завершить работу приложения? Сохранённые данные останутся на этом компьютере.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-button">Завершить работу</button>
+          </form>
+        {% endif %}
+      </footer>
+    </div>
+{#
+  Универсальное подтверждение: app.js подставляет текст из data-confirm выбранной формы.
+#}    <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+      <div class="dialog-icon">!</div>
+      <h2 id="confirm-title">Подтвердите действие</h2>
+      <p id="confirm-text"></p>
+      <div class="form-actions">
+        <button type="button" class="button secondary" id="confirm-no">Вернуться</button>
+        <button type="button" class="button danger" id="confirm-yes">Подтвердить</button>
+      </div>
+    </dialog>
+  </body>
+</html>

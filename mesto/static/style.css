@@ -1,0 +1,3173 @@
+/* Оформление всего сайта Roomly. Ниже сгруппированы общие элементы, страницы,
+   адаптивные правила и редактор обложки. Цвета и размеры задаются только CSS. */
+/* Локальные шрифты Manrope. Кириллица и латиница разделены по unicode-range; интернет не нужен. */
+@font-face {
+  font-family: Manrope;
+  src: url("fonts/manrope-cyrillic.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Manrope;
+  src: url("fonts/manrope-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+/* Общие переменные оформления: матовый жёлтый акцент, чёрный фон меню, линии и скругления. */
+:root {
+  --yellow: #e4c45b;
+  --yellow-light: #f6edcc;
+  --ink: #262722;
+  --black: #20211e;
+  --muted: #7f8176;
+  --line: #e3e4dc;
+  --paper: #fff;
+  --bg: #f5f5f0;
+  --green: #497358;
+  --radius: 12px;
+}
+/* Импорт CSV: заметный список ошибок с прокруткой и пояснения рядом с формой. */
+.import-errors {
+  padding: 16px;
+  margin-bottom: 22px;
+  border: 1px solid #ebcbbb;
+  background: #fff5ed;
+  color: #934f38;
+  border-radius: 8px;
+  font-size: 12px;
+  max-height: 320px;
+  overflow: auto;
+}
+.import-errors ul {
+  padding-left: 18px;
+}
+.import-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.form-aside.import-aside {
+  display: block;
+}
+/* Базовые правила размеров и типографики для всех страниц. */
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Manrope, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button {
+  border: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -1.2px;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.45px;
+}
+h3 {
+  font-size: 18px;
+}
+a,
+button,
+input,
+select,
+textarea {
+  outline-offset: 4px;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #a78517;
+}
+/* Доступность: скрытые визуально подписи остаются доступны скринридеру; ссылка пропуска меню видна при фокусе. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 280px;
+  background: var(--yellow);
+  padding: 12px;
+  z-index: 100;
+}
+.skip-link:focus {
+  top: 8px;
+}
+.yellow-dot {
+  color: #ba9b35;
+}
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.small {
+  font-size: 12px;
+}
+.preserve-lines {
+  white-space: pre-wrap;
+}
+/* Каркас бокового меню: фиксированная панель, логотип и навигация по разделам. */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 246px;
+  padding: 37px 21px 0;
+  background: var(--black);
+  color: #ededdf;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+/* Фирменный блок Roomly с жёлтым знаком R и подписью пространства. */
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 12px 36px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+.brand-symbol {
+  width: 41px;
+  height: 41px;
+  background: var(--yellow);
+  color: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  border-radius: 10px;
+  font-weight: 800;
+  letter-spacing: -3px;
+  padding-right: 4px;
+}
+.brand-symbol span {
+  font-size: 31px;
+}
+.brand-caption {
+  display: block;
+  margin-top: 8px;
+  color: #989b8e;
+  font-size: 10px;
+  letter-spacing: 0.1px;
+  font-weight: 400;
+}
+/* Информационный блок пространства и индикатор локальной работы. */
+.office {
+  border: 1px solid #404139;
+  border-radius: 9px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 11px;
+  margin-bottom: 39px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.office-icon {
+  font-size: 21px;
+  color: #c3c6b9;
+}
+.office small {
+  display: block;
+  color: #8f9285;
+  font-size: 10px;
+  font-weight: 400;
+}
+.office-dot,
+.operator-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: #b2bd8b;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+/* Ссылки меню: обычное состояние, наведение и выделение текущей страницы. */
+.nav-caption {
+  color: #86897d;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  margin: 0 12px 13px;
+}
+.nav-link {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  color: #a6a99d;
+  padding: 12px 11px;
+  border-radius: 7px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.nav-link:hover {
+  background: #30322a;
+  color: white;
+}
+.nav-link.selected {
+  color: #24251f;
+  background: var(--yellow);
+}
+.nav-icon {
+  width: 20px;
+  font-size: 21px;
+  line-height: 1;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-weight: 400;
+}
+.nav-arrow {
+  margin-left: auto;
+  font-size: 18px;
+}
+/* Нижняя часть меню: рабочие часы и карточка локального оператора. */
+.sidebar-bottom {
+  margin-top: auto;
+}
+.hours {
+  padding: 28px 12px 35px;
+  display: flex;
+  flex-direction: column;
+}
+.hours > span {
+  font-size: 11px;
+  color: #939788;
+}
+.hours strong {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+  font-weight: 500;
+  margin: 6px 0;
+}
+.hours small {
+  font-size: 10px;
+  color: #848879;
+}
+.operator {
+  border-top: 1px solid #3a3c32;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 23px 1px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.operator small {
+  display: block;
+  font-size: 10px;
+  color: #8d9280;
+  font-weight: 400;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: #3d4033;
+  color: #d3d7bc;
+  font-size: 10px;
+}
+/* Основная область страницы отступает от фиксированного бокового меню. */
+.shell {
+  margin-left: 246px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* Верхняя панель с названием раздела, датой и московским временем. */
+.topbar {
+  height: 76px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 42px;
+  background: #fafaf6;
+}
+.breadcrumb {
+  font-size: 11px;
+  color: #95978c;
+  display: flex;
+  gap: 15px;
+}
+.breadcrumb strong {
+  font-weight: 500;
+  color: #53574a;
+}
+.breadcrumb > span {
+  color: #c0c2b7;
+}
+.topbar-date {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.live-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+}
+.timezone {
+  background: #eeeee5;
+  color: #868a7a;
+  font-size: 10px;
+  border-radius: 4px;
+  padding: 3px 6px;
+  margin-left: 9px;
+}
+main {
+  padding: 36px 42px 46px;
+  flex: 1;
+  min-width: 0;
+}
+/* Заголовки страниц: надпись раздела, основной заголовок, пояснение и кнопка действия. */
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: #868a7c;
+  margin-bottom: 10px;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 11px;
+}
+/* Общие кнопки и их варианты: жёлтая основная, тёмная и светлая вторичная. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 19px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: nowrap;
+  min-height: 44px;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+.button:hover {
+  transform: translateY(-1px);
+}
+.button:active {
+  transform: translateY(0);
+}
+.button span {
+  font-size: 17px;
+  line-height: 1;
+}
+.button.primary {
+  background: var(--yellow);
+  color: #24251e;
+}
+.button.primary:hover {
+  background: #d7b64b;
+}
+.button.dark {
+  background: var(--ink);
+  color: #f5f6ec;
+}
+.button.dark:hover {
+  background: #414435;
+}
+.button.secondary {
+  background: #fff;
+  border-color: var(--line);
+}
+.button.secondary:hover {
+  background: #f3f3ec;
+}
+.small-button {
+  padding: 7px 12px;
+  min-height: 35px;
+}
+/* Приветственный баннер главной страницы: текст, счётчик активных комнат и декоративная композиция. */
+.welcome {
+  background: var(--yellow);
+  position: relative;
+  border-radius: var(--radius);
+  min-height: 259px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  margin-bottom: 25px;
+}
+.welcome-copy {
+  padding: 29px 33px;
+  position: relative;
+  z-index: 2;
+}
+.welcome-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.45px;
+  margin-bottom: 15px;
+}
+.welcome-label .live-dot {
+  background: #4d512f;
+}
+.welcome h2 {
+  font-size: 35px;
+  line-height: 1.12;
+  letter-spacing: -1.3px;
+  font-weight: 700;
+}
+.welcome p {
+  font-size: 12px;
+  color: #686035;
+  margin: 12px 0 18px;
+}
+.welcome-link {
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 37px;
+  font-weight: 700;
+  width: max-content;
+}
+.welcome-link span {
+  font-size: 19px;
+}
+.welcome-link:hover {
+  gap: 45px;
+}
+/* Геометрический рисунок баннера создаётся CSS-элементами без внешнего изображения. */
+.welcome-art {
+  position: absolute;
+  right: 130px;
+  top: 0;
+  bottom: 0;
+  width: 390px;
+  transform: rotate(-12deg);
+}
+.welcome-ring {
+  position: absolute;
+  border: 1px solid #b59b47;
+  border-radius: 50%;
+  width: 290px;
+  height: 290px;
+  left: 52px;
+  top: -21px;
+  opacity: 0.6;
+}
+.ring-two {
+  width: 205px;
+  height: 205px;
+  left: 94px;
+  top: 21px;
+}
+.welcome-block {
+  position: absolute;
+  transform: rotate(45deg);
+  border-radius: 19px;
+}
+.block-one {
+  background: #2b2d24;
+  left: 100px;
+  top: 43px;
+  width: 155px;
+  height: 155px;
+  box-shadow: 11px 11px 0 #998237;
+}
+.block-one span {
+  display: grid;
+  place-items: center;
+  transform: rotate(-33deg);
+  font-size: 93px;
+  line-height: 155px;
+  color: var(--yellow);
+  font-weight: 800;
+  letter-spacing: -9px;
+  margin-right: 9px;
+}
+.block-two {
+  width: 91px;
+  height: 91px;
+  background: #ead07a;
+  left: 240px;
+  top: 149px;
+  box-shadow: 7px 7px 0 #c4a851;
+}
+.welcome-line {
+  position: absolute;
+  left: 51px;
+  top: 125px;
+  width: 270px;
+  height: 1px;
+  background: #f1dc96;
+  z-index: -1;
+}
+.art-plus {
+  position: absolute;
+  font-size: 28px;
+  color: #776b38;
+  font-weight: 300;
+}
+.plus-one {
+  left: 35px;
+  top: 44px;
+}
+.plus-two {
+  right: 8px;
+  bottom: 48px;
+}
+.welcome-count {
+  position: absolute;
+  right: 31px;
+  bottom: 28px;
+  border-left: 1px solid #bd9f41;
+  padding-left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.welcome-count strong {
+  font-size: 35px;
+  font-weight: 600;
+  line-height: 1;
+}
+.welcome-count span {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #655c36;
+}
+/* Панель поиска свободного пространства по дате, времени, вместимости и типу. */
+.search-panel {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: var(--radius);
+  padding: 21px 23px 0;
+  margin-bottom: 30px;
+  scroll-margin-top: 16px;
+}
+.search-fields {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.1fr 1fr;
+  gap: 15px;
+  align-items: start;
+}
+/* Общие поля форм: подписи, ввод, состояние фокуса, только чтение и ошибки валидации. */
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #525648;
+}
+.required {
+  color: #a78e36;
+  margin-left: 3px;
+}
+.field input,
+.field select,
+.field textarea,
+.date-form input,
+.journal-search input {
+  width: 100%;
+  background: #fcfcf8;
+  border: 1px solid #dcdfd3;
+  border-radius: 6px;
+  padding: 11px 12px;
+  min-height: 43px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: #b8bdaa;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: #b3973c;
+}
+.field textarea {
+  resize: vertical;
+  min-height: 105px;
+}
+.field input[readonly] {
+  background: #eeefe8;
+  color: #707667;
+}
+.field select {
+  padding-right: 22px;
+}
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: #b4634f;
+  background: #fffaf7;
+}
+.field-error {
+  color: #9e4937;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.search-submit {
+  align-self: start;
+  margin-top: 25px;
+  min-height: 43px;
+}
+.filter-bottom {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid #eeefe8;
+  padding: 15px 0;
+}
+/* Переключатель типа пространства: radio остаётся доступным, выбранный пункт выделяется фоном. */
+.segmented {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #f2f3ec;
+  border-radius: 6px;
+}
+.segmented label {
+  cursor: pointer;
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.segmented span {
+  display: block;
+  padding: 6px 11px;
+  border-radius: 4px;
+  color: #828776;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.segmented input:checked + span {
+  background: #fff;
+  color: #33382b;
+  box-shadow: 0 1px 3px #22222212;
+}
+.segmented input:focus-visible + span {
+  outline: 2px solid #a78517;
+}
+/* Единое оформление флажков и коротких пояснений к фильтрам. */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 10px;
+  color: #6d7364;
+}
+.checkbox input {
+  accent-color: #b89932;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+.time-hint {
+  font-size: 10px;
+  color: #999c91;
+  margin-left: auto;
+}
+/* Строка текстового поиска по названию и описанию комнаты. */
+.resource-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #eeefe8;
+  padding: 9px 0;
+}
+.resource-search > span {
+  font-size: 22px;
+  color: #8c927e;
+}
+.resource-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 7px 0;
+  font-size: 10px;
+  outline-offset: 0;
+}
+.resource-search .text-button {
+  font-size: 10px;
+}
+/* Главная страница делится на результаты поиска и боковой план выбранного дня. */
+.discovery-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 258px;
+  gap: 27px;
+  align-items: start;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.section-heading h2 {
+  font-size: 17px;
+}
+.count {
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: #e9ebe1;
+  color: #757c67;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.resource-results > .section-heading > .muted {
+  font-size: 10px;
+}
+/* Сетка карточек комнат. Каждая карточка содержит обложку, описание и действие бронирования. */
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+.resource-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.resource-card:hover {
+  box-shadow: 0 5px 20px #292c2510;
+  border-color: #c5cab7;
+}
+.card-visual {
+  position: relative;
+  height: 173px;
+  overflow: hidden;
+}
+/* Базовая CSS-иллюстрация комнаты; theme-* задаёт автоматический фон по ID пространства. */
+.resource-art {
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #dce0d3;
+}
+.resource-art.theme-1 {
+  background: #ddd9c9;
+}
+.resource-art.theme-2 {
+  background: #d8ddda;
+}
+.resource-art.theme-0 {
+  background: #dfe0ce;
+}
+.art-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#ffffff17 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff17 1px, transparent 1px);
+  background-size: 24px 24px;
+  transform: rotate(-12deg) scale(1.5);
+}
+.availability {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  font-size: 10px;
+  background: #fbfcf1ed;
+  padding: 4px 8px;
+  border: 1px solid #ffffff80;
+  border-radius: 4px;
+  color: #4d6950;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.availability > span {
+  height: 4px;
+  width: 4px;
+  background: #6d916b;
+  border-radius: 50%;
+}
+.availability.busy {
+  color: #777565;
+  background: #efeee6ed;
+}
+.availability.busy > span {
+  background: #a29976;
+}
+.capacity-tag {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  background: #41473cbb;
+  padding: 4px 7px;
+  border-radius: 4px;
+  color: white;
+  font-size: 10px;
+}
+/* Готовый интерьер переговорной: стол, центральная вставка и кресла с позициями c1–c6. */
+.room-table {
+  position: absolute;
+  width: 132px;
+  height: 65px;
+  background: #b8a27a;
+  border: 3px solid #c8b590;
+  left: 50%;
+  top: 51%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  border-radius: 21px;
+  box-shadow:
+    5px 9px 14px #4a4e3e2b,
+    0 0 0 1px #877b6533;
+  z-index: 1;
+}
+.table-center {
+  position: absolute;
+  left: 54px;
+  top: 23px;
+  width: 16px;
+  height: 11px;
+  background: #ece8d9;
+  border: 2px solid #c0b79a;
+  transform: rotate(5deg);
+  border-radius: 2px;
+}
+.chair {
+  position: absolute;
+  width: 23px;
+  height: 26px;
+  background: #697160;
+  border: 3px solid #808874;
+  border-radius: 7px;
+  box-shadow: 2px 3px 3px #323e2526;
+  z-index: -1;
+}
+.c1 {
+  left: 19px;
+  top: -30px;
+}
+.c2 {
+  right: 19px;
+  top: -30px;
+}
+.c3 {
+  left: 19px;
+  bottom: -30px;
+  transform: rotate(180deg);
+}
+.c4 {
+  right: 19px;
+  bottom: -30px;
+  transform: rotate(180deg);
+}
+.c5 {
+  left: -28px;
+  top: 15px;
+  transform: rotate(-90deg);
+}
+.c6 {
+  right: -28px;
+  top: 15px;
+  transform: rotate(90deg);
+}
+.theme-2 .room-table {
+  background: #c7be9a;
+  border-color: #d9d0b4;
+}
+.theme-0 .room-table {
+  border-radius: 6px;
+  background: #a8a992;
+  border-color: #bfc0a9;
+}
+.theme-0 .chair {
+  background: #515d50;
+  border-color: #72806f;
+}
+/* Декоративное растение собирается из круглого горшка и трёх геометрических листьев. */
+.art-plant {
+  position: absolute;
+  right: 18px;
+  bottom: 29px;
+  width: 27px;
+  height: 27px;
+  background: #ada989;
+  border: 4px solid #bcb79a;
+  border-radius: 50%;
+  box-shadow: 2px 3px 3px #52584826;
+}
+.art-plant i {
+  position: absolute;
+  width: 14px;
+  height: 7px;
+  border-radius: 100%;
+  background: #747e5b;
+  left: -5px;
+  top: 4px;
+  transform: rotate(30deg);
+}
+.art-plant i:nth-child(2) {
+  transform: rotate(-55deg);
+  left: 8px;
+  top: 3px;
+  background: #8e9874;
+}
+.art-plant i:nth-child(3) {
+  transform: rotate(85deg);
+  left: 3px;
+  top: 10px;
+}
+/* Иллюстрация рабочего места: стол, монитор, клавиатура, блокнот и одно кресло. */
+.desk-table {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  width: 119px;
+  height: 65px;
+  background: #b8a787;
+  border: 3px solid #cbb99a;
+  border-radius: 4px;
+  box-shadow: 5px 8px 12px #404a3325;
+}
+.desk-table .monitor {
+  position: absolute;
+  top: 7px;
+  left: 21px;
+  width: 46px;
+  height: 7px;
+  background: #50564c;
+  border: 2px solid #697363;
+  border-radius: 2px;
+  box-shadow: 0 6px 0 -2px #888a75;
+}
+.desk-table .keyboard {
+  position: absolute;
+  top: 28px;
+  left: 23px;
+  width: 37px;
+  height: 12px;
+  background: #e3dfcf;
+  border: 2px solid #c7c5b1;
+  border-radius: 2px;
+}
+.desk-table .notebook {
+  position: absolute;
+  right: 12px;
+  top: 22px;
+  width: 21px;
+  height: 25px;
+  background: #e1ce8e;
+  transform: rotate(10deg);
+  border-radius: 1px;
+  box-shadow: 1px 1px #9b926f;
+}
+.desk-table .chair {
+  left: 43px;
+  bottom: -29px;
+  width: 34px;
+  height: 26px;
+  transform: rotate(180deg);
+}
+.desk.theme-1 {
+  background: #d8dcce;
+}
+.desk.theme-0 {
+  background: #e1dace;
+}
+/* Текст карточки: тип, название, описание, выбранный интервал и кнопка бронирования. */
+.card-content {
+  padding: 18px 17px 14px;
+}
+.card-type {
+  font-size: 10px;
+  color: #969b8a;
+  letter-spacing: 1.2px;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+.card-content h3 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.card-content > p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #8b9081;
+  margin-top: 9px;
+  min-height: 49px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-footer {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid #eeefe8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card-slot {
+  font-size: 11px;
+  color: #8d9282;
+  white-space: nowrap;
+}
+.book-button {
+  border-radius: 5px;
+  background: #f5edcf;
+  color: #76632a;
+  padding: 7px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  white-space: nowrap;
+}
+.book-button:hover {
+  background: var(--yellow);
+}
+.book-button span {
+  font-size: 14px;
+}
+.text-button {
+  background: none;
+  padding: 4px 0;
+  font-size: 10px;
+  font-weight: 600;
+  color: #7d826e;
+}
+.text-button:hover {
+  color: #262c1d;
+}
+/* Боковой план дня: список ближайших встреч, ссылки и пустое состояние. */
+.day-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 20px;
+}
+.day-panel .section-heading {
+  margin-bottom: 16px;
+}
+.day-panel h2 {
+  font-size: 14px;
+}
+.calendar-icon {
+  font-size: 20px;
+  color: #868e75;
+  line-height: 1;
+}
+.day-date {
+  border-bottom: 1px solid #e9ebe2;
+  padding-bottom: 17px;
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  font-weight: 600;
+}
+.day-date > span {
+  font-size: 10px;
+  color: #969d8a;
+  display: block;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-top: 3px;
+}
+.agenda {
+  padding-top: 20px;
+}
+.agenda-item {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 0 0 23px 17px;
+  border-left: 1px solid #e5e6db;
+}
+.agenda-item:last-child {
+  border-left-color: transparent;
+  padding-bottom: 10px;
+}
+.agenda-dot {
+  position: absolute;
+  left: -4px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbb359;
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 3px white;
+}
+.agenda-time {
+  font-size: 11px;
+  color: #8c9280;
+  margin-bottom: 4px;
+}
+.agenda-item strong {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+.agenda-item:hover strong {
+  color: #a18a32;
+}
+.agenda-purpose {
+  font-size: 11px;
+  color: #818876;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.agenda-person {
+  font-size: 10px;
+  color: #a3a996;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.day-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 17px;
+}
+.day-link:hover {
+  background: #f7f6ed;
+}
+.day-link span {
+  font-size: 14px;
+}
+.rules-note {
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid #e8eade;
+  margin-top: 19px;
+  padding-top: 17px;
+  font-size: 10px;
+  color: #929983;
+  line-height: 1.8;
+}
+.rules-note > span {
+  font-size: 18px;
+  color: #979d89;
+  line-height: 1.3;
+}
+.agenda-empty {
+  text-align: center;
+  padding: 34px 3px 19px;
+}
+.agenda-empty > span {
+  font-size: 29px;
+  color: #bba54b;
+}
+.agenda-empty h3 {
+  font-size: 11px;
+  margin: 12px 0 6px;
+}
+.agenda-empty p {
+  color: #8e9581;
+  font-size: 10px;
+}
+/* Нижняя строка сайта с подписью Roomly и завершением локального сервера. */
+.footer {
+  border-top: 1px solid var(--line);
+  margin: 0 42px;
+  padding: 19px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 10px;
+  color: #969d89;
+}
+.footer > span:first-child {
+  color: #747c64;
+}
+/* Общее пустое состояние списков: значок, заголовок, пояснение и необязательная кнопка. */
+.empty-state {
+  background: #fff;
+  border: 1px dashed #cdd2c1;
+  border-radius: 10px;
+  text-align: center;
+  padding: 60px 25px;
+}
+.empty-icon {
+  font-size: 35px;
+  color: #bba34f;
+  display: block;
+  margin-bottom: 14px;
+}
+.empty-state h3 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+.empty-state p {
+  font-size: 12px;
+  color: #919983;
+  max-width: 450px;
+  margin: 11px auto 22px;
+}
+/* Вариант карточек для справочника комнат, включая приглушённые отключённые пространства. */
+.catalog-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.catalog-grid .card-visual {
+  height: 195px;
+}
+.catalog-grid .card-content > p {
+  font-size: 12px;
+  min-height: 58px;
+}
+.catalog-grid .card-type {
+  font-size: 10px;
+}
+.catalog-grid h3 {
+  font-size: 22px;
+}
+.catalog-grid .card-content {
+  padding: 21px;
+}
+.catalog-grid .text-button {
+  font-size: 11px;
+}
+.inactive-card .resource-art {
+  opacity: 0.5;
+}
+/* Вкладки справочника и компактные действия редактирования и удаления. */
+.tabs {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 6px 0 10px;
+}
+.tabs a {
+  font-size: 12px;
+  padding-bottom: 10px;
+  color: #929984;
+  border-bottom: 2px solid transparent;
+}
+.tabs a.active {
+  color: #353e25;
+  border-color: #c5aa43;
+  font-weight: 600;
+}
+.icon-button {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  min-width: 32px;
+  min-height: 32px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 15px;
+}
+.icon-button:hover {
+  background: #efeee3;
+}
+.delete-button {
+  font-size: 20px;
+  color: #929982;
+  border: 0;
+  width: 32px;
+}
+.delete-button:hover {
+  background: #faeee8;
+  color: #9b523e;
+}
+.back-link {
+  font-size: 11px;
+  color: #828b72;
+  display: inline-flex;
+  margin: 0 0 25px;
+}
+.back-link:hover {
+  color: #a38a29;
+}
+/* Страницы создания и редактирования: основная форма, строки полей и боковая памятка. */
+.form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 730px) minmax(220px, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+.form-panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 30px;
+  background: #fff;
+}
+.form-panel h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.form-intro {
+  font-size: 10px;
+  color: #939b84;
+  margin-bottom: 25px;
+}
+.form-panel .field {
+  margin-bottom: 23px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 23px;
+  margin-top: 16px;
+}
+.active-checkbox {
+  font-size: 12px;
+  margin-top: 5px;
+  align-items: flex-start;
+}
+.active-checkbox input {
+  margin-top: 4px;
+}
+.active-checkbox small {
+  display: block;
+  color: #939b84;
+  margin-top: 5px;
+  font-size: 10px;
+}
+/* Правая информационная панель формы с пояснениями правил бронирования. */
+.form-aside {
+  padding: 30px 26px;
+  border-radius: 12px;
+  background: #eae8d8;
+  max-width: 350px;
+}
+.aside-symbol {
+  font-size: 31px;
+  color: #818b63;
+  display: block;
+  margin-bottom: 33px;
+}
+.form-aside h2 {
+  font-size: 22px;
+  letter-spacing: -0.8px;
+  line-height: 1.4;
+}
+.form-aside p {
+  font-size: 12px;
+  color: #8a9078;
+  margin-top: 19px;
+  line-height: 1.9;
+}
+.aside-rule {
+  margin-top: 30px;
+  border-top: 1px solid #d3d5bf;
+  padding-top: 23px;
+  font-size: 10px;
+  line-height: 1.8;
+  color: #838c6d;
+}
+.aside-rule strong {
+  display: block;
+  font-size: 22px;
+  color: #555e43;
+  letter-spacing: -0.5px;
+  font-weight: 500;
+  margin-bottom: 9px;
+}
+.form-divider {
+  border-top: 1px solid var(--line);
+  margin: 1px 0 26px;
+}
+.form-divider + h2 {
+  margin-bottom: 22px;
+}
+/* Уведомления сервера после действий пользователя: успешное сохранение или ошибка. */
+.flash {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-radius: 7px;
+  background: #e7eedf;
+  border: 1px solid #d3dfc7;
+  padding: 13px 17px;
+  font-size: 12px;
+  color: #50613d;
+  margin-bottom: 25px;
+}
+.flash > span {
+  font-weight: 800;
+}
+.flash.error {
+  background: #f7e9e0;
+  border-color: #ebcbbb;
+  color: #934f38;
+}
+/* Цветовые метки состояний брони: предстоит, идёт сейчас, завершена и отменена. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #e9eedf;
+  color: #6c7b4c;
+}
+.status > span {
+  height: 4px;
+  width: 4px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.status.cancelled {
+  background: #f3e8e1;
+  color: #9e725c;
+}
+.status.finished {
+  background: #eeefe9;
+  color: #969c8a;
+}
+.status.ongoing {
+  background: #f2e7bc;
+  color: #8a762d;
+}
+/* Подробная карточка бронирования: интервал, список реквизитов и действия. */
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 750px) minmax(210px, 1fr);
+  gap: 30px;
+}
+.detail-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: white;
+}
+.detail-time {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px;
+  background: var(--yellow);
+}
+.detail-time .eyebrow {
+  color: #7a6d38;
+}
+.detail-time h2 {
+  font-size: 38px;
+  letter-spacing: -1.5px;
+}
+.detail-time h2 > span {
+  color: #af963c;
+  font-weight: 400;
+}
+.detail-time p {
+  font-size: 10px;
+  color: #85753c;
+  margin-top: 10px;
+}
+.detail-symbol {
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1;
+}
+.details {
+  padding: 5px 32px;
+  margin: 0;
+}
+.details > div {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 20px;
+  padding: 21px 0;
+  border-bottom: 1px solid #ebeee2;
+}
+.details > div:last-child {
+  border-bottom: 0;
+}
+.details dt {
+  font-size: 11px;
+  color: #969e88;
+}
+.details dd {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.detail-actions {
+  padding: 24px 32px;
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.danger-outline {
+  border-color: #dfc9bc;
+  color: #a27256;
+  background: #fff;
+}
+.danger-outline:hover {
+  background: #faeee8;
+}
+.detail-side {
+  padding: 28px;
+}
+.detail-side > span {
+  font-size: 39px;
+  color: #9fa778;
+  display: block;
+  margin-bottom: 28px;
+}
+.detail-side h2 {
+  font-size: 24px;
+}
+.detail-side p {
+  font-size: 12px;
+  color: #929c7f;
+  margin: 15px 0 23px;
+}
+/* Фильтры журнала по периоду, комнате, состоянию и тексту. */
+.journal-filters {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 29px;
+}
+.journal-filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr 1fr;
+  gap: 20px;
+}
+.journal-search {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.journal-search input {
+  width: min(100%, 450px);
+}
+.journal-search .text-button {
+  margin-left: 10px;
+}
+/* Обёртка таблиц с прокруткой и оформление строк журнала бронирований. */
+.table-container {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow-x: auto;
+  background: #fff;
+}
+.booking-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px;
+  text-align: left;
+}
+.booking-table th {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: #929c80;
+  background: #fafbf6;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.booking-table td {
+  padding: 20px;
+  font-size: 11px;
+  border-bottom: 1px solid #e9eddf;
+  max-width: 260px;
+  vertical-align: middle;
+}
+.booking-table tr:last-child td {
+  border: 0;
+}
+.booking-table tbody tr:hover {
+  background: #fdfdf7;
+}
+.booking-table td:first-child {
+  min-width: 180px;
+}
+.booking-table td:first-child > a {
+  font-weight: 700;
+  font-size: 13px;
+}
+.booking-table td strong {
+  font-weight: 600;
+}
+.table-description {
+  display: block;
+  font-size: 10px;
+  color: #939e82;
+  line-height: 1.8;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 230px;
+}
+.row-arrow {
+  display: grid;
+  place-items: center;
+  background: #f1f2e9;
+  border-radius: 5px;
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+  color: #7e8a6b;
+}
+.row-arrow:hover {
+  background: var(--yellow);
+  color: var(--ink);
+}
+/* Панель календаря: переключение дней, поле даты и легенда занятости. */
+.calendar-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  background: #fff;
+  padding: 17px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+.calendar-day-nav {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+.calendar-day-nav h2 {
+  font-size: 18px;
+  min-width: 170px;
+  text-align: center;
+}
+.calendar-day-nav .small-button {
+  margin-left: 8px;
+}
+.date-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.date-form input {
+  min-height: 35px;
+  padding: 7px 9px;
+  width: 145px;
+  font-size: 10px;
+}
+.calendar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 10px;
+  color: #929d81;
+  margin: 0 0 15px;
+}
+.legend {
+  display: flex;
+  gap: 17px;
+  align-items: center;
+  font-size: 10px;
+}
+.legend > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend i {
+  display: inline-block;
+  height: 9px;
+  width: 9px;
+  border-radius: 2px;
+  border: 1px solid #d2d9c5;
+}
+.legend .legend-booked {
+  background: var(--yellow);
+  border: 0;
+}
+.legend .legend-free {
+  background: #fff;
+}
+/* Сетка дня: столбцы получасовых интервалов и закреплённые названия комнат. */
+.calendar-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  min-width: 1700px;
+  width: 100%;
+  text-align: left;
+}
+.calendar-table thead th {
+  height: 50px;
+  background: #f8faf2;
+  font-size: 10px;
+  text-align: center;
+  color: #869472;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line);
+  width: 60px;
+}
+.calendar-table .resource-column {
+  position: sticky;
+  left: 0;
+  width: 210px;
+  padding: 22px;
+  text-align: left;
+  background: #fff;
+  border-right: 1px solid #e6ebdc;
+  z-index: 2;
+}
+.calendar-table thead .resource-column {
+  font-size: 10px;
+  background: #f8faf2;
+}
+.calendar-table tbody .resource-column {
+  border-bottom: 1px solid #e6ebdc;
+}
+.resource-column strong {
+  display: block;
+  font-size: 12px;
+}
+.resource-column span {
+  display: block;
+  font-size: 10px;
+  color: #96a080;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.calendar-cell {
+  height: 88px;
+  padding: 4px 2px;
+  border-right: 1px solid #e9efdf;
+  border-bottom: 1px solid #e9efdf;
+  vertical-align: middle;
+}
+/* Занятый интервал растягивается на colspan, рассчитанный сервером во views.calendar. */
+.calendar-booking {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  background: var(--yellow);
+  min-height: 66px;
+  border-radius: 5px;
+  padding: 10px 8px;
+  font-size: 10px;
+  overflow: hidden;
+}
+.calendar-booking:hover {
+  background: #d5b650;
+}
+.calendar-booking > strong {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.calendar-booking > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  color: #7d713d;
+}
+/* Свободная ячейка календаря: ссылка создания брони видна при наведении или фокусе. */
+.free-slot {
+  display: grid;
+  place-items: center;
+  height: 66px;
+  width: 100%;
+  border-radius: 4px;
+}
+.free-slot > span {
+  opacity: 0;
+  color: #8c7831;
+  font-size: 20px;
+}
+.free-slot:hover,
+.free-slot:focus-visible {
+  background: #f7f0d4;
+}
+.free-slot:hover > span,
+.free-slot:focus-visible > span {
+  opacity: 1;
+}
+/* Отключённое пространство показывается без возможности создать новую бронь. */
+.unavailable-slot {
+  display: block;
+  width: 100%;
+  height: 66px;
+  background: repeating-linear-gradient(
+    135deg,
+    #f5f7ee,
+    #f5f7ee 3px,
+    #fcfdf9 3px,
+    #fcfdf9 7px
+  );
+  border-radius: 4px;
+}
+.calendar-footnote {
+  font-size: 10px;
+  color: #99a286;
+  margin-top: 17px;
+}
+/* Общий экран ошибки и модальное окно подтверждения опасных действий. */
+.error-page {
+  margin: 50px auto;
+  max-width: 750px;
+}
+.error-page h1 {
+  font-size: 31px;
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  max-width: 450px;
+  width: calc(100% - 40px);
+  padding: 30px;
+  color: var(--ink);
+  box-shadow: 0 20px 100px #151a1533;
+}
+dialog::backdrop {
+  background: #1b211b77;
+  backdrop-filter: blur(3px);
+}
+.dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: var(--yellow-light);
+  color: #9c832e;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+dialog h2 {
+  font-size: 22px;
+}
+dialog p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #8b9678;
+  margin-top: 14px;
+}
+.button.danger {
+  background: #996447;
+  color: white;
+}
+.button.danger:hover {
+  background: #825238;
+}
+/* Широкие мониторы: увеличиваем отступы и используем доступную ширину экрана. */
+@media (min-width: 1600px) {
+  main {
+    padding: 42px 55px 55px;
+  }
+  .topbar {
+    padding: 0 55px;
+  }
+  .welcome {
+    min-height: 290px;
+  }
+  .welcome-copy {
+    padding: 32px 40px;
+  }
+  .welcome h2 {
+    font-size: 42px;
+  }
+  .welcome-art {
+    right: 195px;
+    transform: rotate(-12deg) scale(1.15);
+  }
+  .discovery-layout {
+    grid-template-columns: minmax(0, 1fr) 285px;
+    gap: 30px;
+  }
+  .card-visual {
+    height: 205px;
+  }
+  .card-content {
+    padding: 22px;
+  }
+  .card-content h3 {
+    font-size: 23px;
+  }
+  .card-content > p {
+    font-size: 12px;
+  }
+  .card-type {
+    font-size: 10px;
+  }
+  .card-slot {
+    font-size: 11px;
+  }
+  .book-button {
+    font-size: 11px;
+  }
+  .resource-grid {
+    gap: 24px;
+  }
+  .day-panel {
+    padding: 24px;
+  }
+  .footer {
+    margin: 0 55px;
+  }
+}
+/* Адаптивная вёрстка для (max-width: 1250px): перестраиваем панели, сетки и отступы. */
+@media (max-width: 1250px) {
+  .sidebar {
+    width: 219px;
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  .shell {
+    margin-left: 219px;
+  }
+  .brand {
+    margin-left: 10px;
+  }
+  .nav-link {
+    font-size: 12px;
+    gap: 8px;
+  }
+  main {
+    padding: 30px 25px 40px;
+  }
+  .topbar {
+    padding: 0 25px;
+  }
+  .footer {
+    margin: 0 25px;
+  }
+  .welcome-art {
+    right: 90px;
+    opacity: 0.85;
+  }
+  .welcome-count {
+    right: 20px;
+  }
+  .welcome-copy {
+    padding-left: 26px;
+  }
+  .discovery-layout {
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 20px;
+  }
+  .day-panel {
+    padding: 17px;
+  }
+  .resource-grid {
+    gap: 15px;
+  }
+  .card-content {
+    padding: 15px 13px;
+  }
+  .card-slot {
+    font-size: 11px;
+  }
+  .book-button {
+    font-size: 11px;
+    padding: 7px;
+    gap: 6px;
+  }
+  .filter-bottom {
+    gap: 13px;
+  }
+  .segmented span {
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+  .time-hint {
+    display: none;
+  }
+  .form-layout {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 22px;
+  }
+  .form-panel {
+    padding: 25px;
+  }
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calendar-toolbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+/* Адаптивная вёрстка для (max-width: 1050px): перестраиваем панели, сетки и отступы. */
+@media (max-width: 1050px) {
+  .discovery-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day-panel {
+    display: none;
+  }
+  .welcome-art {
+    right: 40px;
+    opacity: 0.65;
+  }
+  .welcome-count {
+    display: none;
+  }
+  .welcome-copy {
+    z-index: 2;
+  }
+  .resource-grid {
+    gap: 20px;
+  }
+  .card-visual {
+    height: 190px;
+  }
+  .card-content {
+    padding: 19px;
+  }
+  .card-content h3 {
+    font-size: 22px;
+  }
+  .card-content > p {
+    font-size: 12px;
+    min-height: 56px;
+  }
+  .card-slot {
+    font-size: 11px;
+  }
+  .book-button {
+    font-size: 11px;
+    padding: 8px 10px;
+    gap: 10px;
+  }
+  .form-aside {
+    padding: 25px 20px;
+  }
+  .form-aside h2 {
+    font-size: 19px;
+  }
+  .form-aside p {
+    font-size: 12px;
+  }
+  .detail-layout {
+    grid-template-columns: 1fr;
+  }
+  .detail-side {
+    display: none;
+  }
+  .page-heading h1 {
+    font-size: 29px;
+  }
+  .journal-filter-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .form-aside {
+    max-width: 100%;
+    display: none;
+  }
+  .page-heading > .button {
+    font-size: 10px;
+    padding: 11px 13px;
+  }
+  .page-heading {
+    gap: 14px;
+  }
+  .footer {
+    font-size: 10px;
+  }
+  .resource-results > .section-heading > .muted {
+    font-size: 10px;
+  }
+}
+/* Адаптивная вёрстка для (max-width: 760px): перестраиваем панели, сетки и отступы. */
+@media (max-width: 760px) {
+  .sidebar {
+    position: static;
+    width: 100%;
+    padding: 18px 20px 0;
+  }
+  .brand {
+    font-size: 26px;
+    margin: 0 0 20px;
+    gap: 10px;
+  }
+  .brand-symbol {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 27px;
+  }
+  .brand-caption {
+    font-size: 10px;
+    margin-top: 6px;
+  }
+  .sidebar .office,
+  .nav-caption,
+  .sidebar-bottom {
+    display: none;
+  }
+  .sidebar nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 9px;
+  }
+  .nav-link {
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+  .nav-icon {
+    font-size: 18px;
+    width: 16px;
+  }
+  .nav-arrow {
+    display: none;
+  }
+  .shell {
+    margin-left: 0;
+  }
+  .topbar {
+    height: 53px;
+    padding: 0 20px;
+  }
+  .breadcrumb {
+    font-size: 10px;
+    gap: 10px;
+  }
+  .topbar-date {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .timezone {
+    display: none;
+  }
+  main {
+    padding: 25px 20px 35px;
+  }
+  .page-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 23px;
+  }
+  .page-heading h1 {
+    font-size: 30px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .subtitle {
+    font-size: 13px;
+  }
+  .page-heading > .button {
+    font-size: 10px;
+    min-height: 39px;
+    padding: 9px 14px;
+  }
+  .welcome {
+    min-height: 245px;
+    margin-bottom: 19px;
+  }
+  .welcome-copy {
+    padding: 24px;
+  }
+  .welcome h2 {
+    font-size: 33px;
+  }
+  .welcome-art {
+    right: -40px;
+    width: 280px;
+    opacity: 0.25;
+    transform: rotate(-12deg) scale(0.9);
+  }
+  .welcome-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .welcome-link {
+    font-size: 10px;
+  }
+  .search-panel {
+    padding: 18px 17px 0;
+  }
+  .search-fields {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 10px;
+  }
+  .search-fields > .field:first-child {
+    grid-column: span 3;
+  }
+  .search-fields > .field {
+    margin-bottom: 7px;
+  }
+  .search-fields > .button {
+    grid-column: span 3;
+    margin: 5px 0 7px;
+  }
+  .filter-bottom {
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 13px 0;
+  }
+  .segmented {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .segmented span {
+    font-size: 10px;
+    padding: 8px 11px;
+  }
+  .checkbox {
+    font-size: 10px;
+  }
+  .resource-search {
+    gap: 8px;
+  }
+  .resource-search .text-button {
+    font-size: 10px;
+  }
+  .section-heading h2 {
+    font-size: 16px;
+  }
+  .resource-results > .section-heading > .muted {
+    font-size: 10px;
+  }
+  .resource-grid {
+    gap: 15px;
+  }
+  .card-visual {
+    height: 160px;
+  }
+  .card-content {
+    padding: 16px 12px 12px;
+  }
+  .card-content h3 {
+    font-size: 20px;
+  }
+  .card-content > p {
+    font-size: 12px;
+    min-height: 47px;
+  }
+  .card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .book-button {
+    width: 100%;
+    justify-content: space-between;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .card-slot {
+    font-size: 11px;
+  }
+  .card-type {
+    font-size: 10px;
+  }
+  .capacity-tag {
+    right: 8px;
+    top: 10px;
+    font-size: 10px;
+  }
+  .availability {
+    left: 8px;
+    top: 10px;
+    font-size: 10px;
+  }
+  .room-table {
+    transform: translate(-50%, -50%) rotate(-18deg) scale(0.8);
+  }
+  .desk-table {
+    transform: translate(-50%, -50%) rotate(-15deg) scale(0.8);
+  }
+  .art-plant {
+    right: 10px;
+    bottom: 23px;
+    transform: scale(0.8);
+  }
+  .footer {
+    margin: 0 20px;
+    padding: 18px 0;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 10px;
+  }
+  .catalog-grid .card-visual {
+    height: 160px;
+  }
+  .catalog-grid .card-content {
+    padding: 16px 12px;
+  }
+  .catalog-grid .card-content > p {
+    font-size: 12px;
+  }
+  .catalog-grid .card-type {
+    font-size: 10px;
+  }
+  .catalog-grid h3 {
+    font-size: 19px;
+  }
+  .catalog-grid .card-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+  .catalog-grid .text-button {
+    font-size: 10px;
+  }
+  .tabs {
+    gap: 17px;
+  }
+  .tabs a {
+    font-size: 10px;
+  }
+  .section-heading > .muted {
+    font-size: 10px;
+  }
+  .form-panel {
+    padding: 22px 19px;
+  }
+  .form-row {
+    gap: 12px;
+  }
+  .form-panel h2 {
+    font-size: 17px;
+  }
+  .form-actions {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .form-actions .button {
+    font-size: 10px;
+    padding: 11px 14px;
+  }
+  .details {
+    padding: 5px 22px;
+  }
+  .details > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 16px 0;
+  }
+  .detail-time {
+    padding: 26px 22px;
+  }
+  .detail-time h2 {
+    font-size: 32px;
+  }
+  .detail-symbol {
+    font-size: 37px;
+  }
+  .detail-actions {
+    padding: 22px;
+  }
+  .detail-actions .button {
+    font-size: 10px;
+  }
+  .journal-filters {
+    padding: 19px 16px;
+  }
+  .journal-filter-grid {
+    gap: 13px;
+  }
+  .journal-search {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .journal-search input {
+    width: 100%;
+  }
+  .journal-search > .button {
+    font-size: 10px;
+  }
+  .calendar-toolbar {
+    padding: 15px;
+    gap: 13px;
+  }
+  .calendar-day-nav {
+    gap: 8px;
+  }
+  .calendar-day-nav h2 {
+    font-size: 15px;
+    min-width: 144px;
+  }
+  .calendar-day-nav .small-button {
+    margin: 0;
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+  .calendar-day-nav .icon-button {
+    min-width: 28px;
+  }
+  .calendar-meta {
+    font-size: 10px;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .legend {
+    font-size: 10px;
+    gap: 12px;
+  }
+  .calendar-footnote {
+    font-size: 10px;
+  }
+  .calendar-table .resource-column {
+    width: 160px;
+    padding: 16px;
+  }
+  .empty-state {
+    padding: 40px 20px;
+  }
+  .empty-state h3 {
+    font-size: 16px;
+  }
+  .empty-state p {
+    font-size: 11px;
+  }
+  .flash {
+    font-size: 11px;
+    padding: 12px;
+  }
+  .skip-link {
+    left: 20px;
+  }
+}
+/* Адаптивная вёрстка для (max-width: 390px): перестраиваем панели, сетки и отступы. */
+@media (max-width: 390px) {
+  .resource-grid {
+    grid-template-columns: 1fr;
+  }
+  .card-visual {
+    height: 190px;
+  }
+  .card-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+  .book-button {
+    width: auto;
+  }
+  .card-content h3 {
+    font-size: 22px;
+  }
+  .card-content > p {
+    font-size: 12px;
+  }
+  .card-content {
+    padding: 18px;
+  }
+  .catalog-grid .card-visual {
+    height: 190px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .segmented span {
+    font-size: 10px;
+    padding: 7px 8px;
+  }
+  .topbar-date {
+    font-size: 10px;
+  }
+  .breadcrumb {
+    font-size: 10px;
+  }
+  .page-heading h1 {
+    font-size: 28px;
+  }
+  .calendar-day-nav {
+    flex-wrap: wrap;
+  }
+}
+/* Раздел данных: панели полной выгрузки, счётчики записей и блок очистки. */
+.data-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.journal-export {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.data-panel-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--yellow-light);
+  font-size: 25px;
+  margin-bottom: 24px;
+}
+.data-clear-panel {
+  border-color: #e7c7c9;
+}
+.data-clear-panel .data-panel-icon,
+.dialog-icon.clear-icon {
+  background: #ffe3e8;
+  color: #b42d47;
+}
+.data-description {
+  color: #727568;
+  font-size: 12px;
+  line-height: 1.9;
+  margin: 16px 0 24px;
+}
+.data-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 35px;
+  padding: 18px 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.data-counts dt {
+  font-size: 11px;
+  color: #7c826f;
+}
+.data-counts dd {
+  margin: 3px 0 0;
+  font-size: 29px;
+  font-weight: 700;
+}
+.data-import-link {
+  display: block;
+  margin-top: 18px;
+  font-size: 11px;
+  color: #747d64;
+}
+#clear-dialog {
+  max-width: 520px;
+}
+#clear-dialog .clear-wait {
+  font-size: 12px;
+  color: #777b70;
+  background: #f1f2ec;
+  border-radius: 6px;
+  padding: 12px;
+  min-height: 48px;
+}
+/* Первые три секунды подтверждение очистки серое, недоступное и без свечения. */
+.button.clear-confirm:disabled {
+  background: #d8d9d5;
+  border-color: #c9cbc3;
+  color: #74776e;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  animation: none;
+}
+/* После таймера app.js добавляет armed: включаются неоновый красный цвет и пульсация. */
+.button.clear-confirm.armed {
+  background: #ff1744;
+  color: #27030a;
+  border-color: #ff7291;
+  font-weight: 800;
+  box-shadow: 0 0 18px #ff17447a;
+  animation: clear-glow 1.8s ease-in-out infinite;
+}
+.button.clear-confirm.armed:hover {
+  background: #ff3c61;
+}
+/* Мягкая пульсация тени красной кнопки полной очистки. */
+@keyframes clear-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 12px #ff174459;
+  }
+  50% {
+    box-shadow: 0 0 28px #ff174499;
+  }
+}
+/* Адаптивная вёрстка для (max-width: 1050px): перестраиваем панели, сетки и отступы. */
+@media (max-width: 1050px) {
+  .data-panels {
+    grid-template-columns: 1fr;
+  }
+}
+/* Доступность: отключаем анимацию и плавные переходы при соответствующей настройке системы. */
+@media (prefers-reduced-motion: reduce) {
+  .button.clear-confirm.armed {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* Атрибут hidden всегда скрывает элемент, включая галереи и панели редактора с display: flex/grid. */
+[hidden] {
+  display: none !important;
+}
+.brand-symbol {
+  padding: 0;
+  letter-spacing: -1px;
+  font-size: 28px;
+}
+.welcome-block.block-one span {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-size: 105px;
+}
+/* Цифры московских часов имеют постоянную ширину, чтобы шапка не сдвигалась при обновлении. */
+.moscow-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 13px;
+}
+#moscow-clock {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+.moscow-time .timezone {
+  margin: 0;
+}
+/* Редактор обложки комнаты: переключатель режима, предпросмотр и выбранные настройки. */
+.visual-editor {
+  margin-bottom: 25px;
+}
+.visual-mode-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 20px 0;
+}
+.visual-mode-picker label {
+  cursor: pointer;
+  position: relative;
+}
+.visual-mode-picker input,
+.background-picker input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.visual-mode-picker label > span {
+  display: block;
+  border: 1px solid #dde1d4;
+  border-radius: 8px;
+  padding: 15px;
+  background: #fcfcf8;
+}
+.visual-mode-picker strong {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.visual-mode-picker small {
+  font-size: 10px;
+  color: #848b76;
+}
+.visual-mode-picker input:checked + span {
+  border-color: #baa24a;
+  background: #f8f0d5;
+}
+.visual-mode-picker input:focus-visible + span,
+.background-picker input:focus-visible + span {
+  outline: 2px solid #a78517;
+  outline-offset: 3px;
+}
+.room-preview {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+  border-radius: 9px;
+  margin-bottom: 24px;
+  border: 1px solid #d9ddcf;
+}
+#interior-preview,
+#photo-preview {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.preview-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 9px;
+  background: #fcfcf4ed;
+  color: #798066;
+  pointer-events: none;
+}
+/* Выбор матового фона через образцы цвета и доступные radio-кнопки. */
+.background-picker {
+  padding: 0;
+  margin: 0 0 24px;
+  border: 0;
+  min-width: 0;
+}
+.background-picker legend {
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.background-options {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.background-options label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 9px;
+  color: #828a73;
+}
+.background-swatch {
+  display: block;
+  height: 36px;
+  width: 42px;
+  border-radius: 6px;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #d9ddcf;
+}
+.background-options input:checked + .background-swatch {
+  box-shadow: 0 0 0 2px #aa9140;
+}
+.swatch-auto {
+  background: linear-gradient(135deg, #ddd9c9 50%, #d8ddda 50%);
+}
+.swatch-sand {
+  background: #e4dcc9;
+}
+.swatch-sage {
+  background: #d8dfd0;
+}
+.swatch-stone {
+  background: #d9ddd9;
+}
+.swatch-graphite {
+  background: #575e54;
+}
+.plants-option {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.photo-hint {
+  font-size: 10px;
+  color: #89917b;
+}
+/* Сохранённые фотографии и визуальная отметка снимков, выбранных для удаления. */
+.saved-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.saved-photo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 10px;
+  color: #798368;
+}
+.saved-photo img {
+  width: 100%;
+  height: 88px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.saved-photo input {
+  accent-color: #b49a3f;
+  margin: 0 5px 0 0;
+}
+.saved-photo.marked-for-removal img {
+  opacity: 0.35;
+}
+/* Фотогалерея: заполнение обложки без искажения пропорций, стрелки и счётчик снимков. */
+.photo-gallery,
+.gallery-images {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: #e8e9e0;
+}
+.gallery-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #fffffff0;
+  border-radius: 6px;
+  padding: 3px 5px;
+  background: #f8f8efed;
+}
+.gallery-controls button {
+  height: 28px;
+  width: 30px;
+  border-radius: 4px;
+  background: transparent;
+  color: #465039;
+  font-size: 16px;
+}
+.gallery-controls button:hover {
+  background: #e6e5ce;
+}
+.gallery-counter {
+  font-size: 10px;
+  color: #646e54;
+  min-width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* Пояснение в предпросмотре, пока пользователь ещё не выбрал ни одной фотографии. */
+.photo-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  background: #e9eade;
+  color: #899474;
+}
+.photo-empty > span {
+  font-size: 30px;
+}
+.photo-empty p {
+  font-size: 12px;
+}
+.resource-art.room .desk-table,
+.resource-art.desk .room-table {
+  display: none;
+}
+.resource-art .room-table,
+.resource-art .desk-table {
+  transform: translate(-50%, -50%) rotate(-18deg)
+    scale(calc(var(--drawing-scale, 1) * var(--table-factor, 1)));
+}
+.room-preview .resource-art {
+  --drawing-scale: 1.35;
+}
+/* Настройки CSS-интерьера меняют размер и форму стола, видимость кресел и растений. */
+.resource-art.table-small {
+  --table-factor: 0.73;
+}
+.resource-art.shape-rounded .room-table {
+  border-radius: 21px;
+}
+.resource-art.shape-rectangular .room-table,
+.resource-art.shape-rectangular .desk-table {
+  border-radius: 5px;
+}
+.resource-art.shape-round .room-table,
+.resource-art.shape-round .desk-table {
+  border-radius: 50%;
+  width: 94px;
+  height: 94px;
+}
+.resource-art.shape-round .c5,
+.resource-art.shape-round .c6 {
+  top: 30px;
+}
+.resource-art .table-center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(5deg);
+}
+.resource-art.without-plants .art-plant {
+  display: none;
+}
+/* Доска для презентаций: общий каркас, режим экрана, маркерная поверхность или полное скрытие. */
+.presentation-board {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  width: 62px;
+  height: 37px;
+  border: 3px solid #c7c7b2;
+  border-radius: 3px;
+  background: #f5f4e7;
+  transform: rotate(-18deg);
+  box-shadow: 3px 4px 4px #414a3020;
+}
+.board-none .presentation-board {
+  display: none;
+}
+.board-screen .presentation-board {
+  border-color: #73806a;
+  background: #30382e;
+}
+.presentation-board span {
+  position: absolute;
+  bottom: 5px;
+  width: 6px;
+  background: #e1ca80;
+}
+.presentation-board span:nth-child(1) {
+  left: 10px;
+  height: 9px;
+}
+.presentation-board span:nth-child(2) {
+  left: 22px;
+  height: 16px;
+  background: #98ab86;
+}
+.presentation-board span:nth-child(3) {
+  left: 34px;
+  height: 21px;
+  background: #d6ddc5;
+}
+.board-whiteboard .presentation-board span {
+  height: 2px;
+  width: 23px;
+  left: 9px;
+  background: #a8b391;
+}
+.board-whiteboard .presentation-board span:nth-child(1) {
+  top: 8px;
+}
+.board-whiteboard .presentation-board span:nth-child(2) {
+  top: 15px;
+  width: 32px;
+}
+.board-whiteboard .presentation-board span:nth-child(3) {
+  top: 22px;
+  width: 17px;
+}
+/* Палитры готового интерьера: песочный, шалфейный, каменный и графитовый фон с согласованной мебелью. */
+.resource-art.interior-sand {
+  background: #e4dcc9;
+}
+.resource-art.interior-sage {
+  background: #d8dfd0;
+}
+.resource-art.interior-stone {
+  background: #d9ddd9;
+}
+.resource-art.interior-graphite {
+  background: #575e54;
+}
+.interior-sage .room-table,
+.interior-sage .desk-table {
+  background: #b8b99b;
+  border-color: #cccfb4;
+}
+.interior-stone .room-table,
+.interior-stone .desk-table {
+  background: #b8b1a0;
+  border-color: #d1cabb;
+}
+.interior-graphite .room-table,
+.interior-graphite .desk-table {
+  background: #b4b093;
+  border-color: #c7c4aa;
+}
+.interior-graphite .chair {
+  background: #343e30;
+  border-color: #6c775f;
+}
+/* Адаптивная вёрстка для (max-width: 760px): перестраиваем панели, сетки и отступы. */
+@media (max-width: 760px) {
+  .topbar {
+    height: auto;
+    min-height: 76px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 8px;
+  }
+  .topbar-date {
+    justify-content: space-between;
+  }
+  .topbar-date > .live-dot {
+    display: none;
+  }
+  .moscow-time {
+    margin: 0;
+  }
+  .moscow-time .timezone {
+    display: inline-block;
+  }
+  #moscow-clock {
+    font-size: 18px;
+  }
+  .room-preview {
+    height: 210px;
+  }
+  .resource-art {
+    --drawing-scale: 0.82;
+  }
+  .room-preview .resource-art {
+    --drawing-scale: 1.05;
+  }
+  .background-options {
+    gap: 13px;
+  }
+  .visual-mode-picker label > span {
+    padding: 12px 10px;
+  }
+  .visual-mode-picker strong {
+    font-size: 11px;
+  }
+  .visual-mode-picker small {
+    font-size: 9px;
+  }
+}

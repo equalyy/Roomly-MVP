@@ -1,0 +1,61 @@
+{#
+  Экран импорта CSV и загрузки учебного набора. Обработка файла находится в imports.py.
+  Здесь выбирается тип данных, показываются ошибки строк и ссылки на примеры из data.
+#}{% extends 'base.html' %}
+{% block title %}Импорт данных — Roomly{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ДАННЫЕ ИЗ ВАШИХ ФАЙЛОВ</p>
+      <h1>Импорт данных<span class="yellow-dot">.</span></h1>
+      <p class="subtitle">Сначала загрузите комнаты, затем связанные с ними бронирования.</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('web.data_management') }}">Выгрузка и очистка →</a>
+  </div>
+  <div class="form-layout">
+{#
+  Файл отправляется как multipart-запрос вместе с типом импорта и CSRF-токеном.
+#}    <form method="post" enctype="multipart/form-data" class="form-panel">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <h2>Загрузить CSV</h2>
+      <p class="form-intro">Файлы UTF-8 из папки data. Размер запроса до 2 МБ.</p>
+{#
+  Список содержит ошибки всего файла; при их наличии импорт полностью откатывается.
+#}      {% if errors %}
+        <div class="import-errors" role="alert">
+          <strong>Файл не импортирован. Исправьте ошибки и выберите его снова.</strong>
+          <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+      <div class="field">
+        <label for="kind">Тип данных<span class="required">*</span></label>
+        <select name="kind" id="kind" required>
+          <option value="resources" {{ 'selected' if kind == 'resources' }}>Комнаты</option>
+          <option value="bookings" {{ 'selected' if kind == 'bookings' }}>Бронирования</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="file">CSV-файл<span class="required">*</span></label>
+        <input type="file" name="file" id="file" accept=".csv,text/csv" required>
+      </div>
+      <p class="import-note">При ошибке весь файл откатывается. Повторный импорт того же external_id сохраняет существующую запись и её изменения.</p>
+      <div class="form-actions"><button class="button primary">Импортировать →</button></div>
+    </form>
+{#
+  Учебный набор загружается отдельным POST; шаблоны скачиваются без изменения базы.
+#}    <aside class="form-aside import-aside">
+      <h2>Примеры и шаблоны</h2>
+      <p>Готовые вымышленные данные для знакомства с системой.</p>
+      <form method="post" action="{{ url_for('web.import_demo') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="button primary">Загрузить учебный набор</button>
+      </form>
+      <a class="day-link" href="{{ url_for('web.import_file', name='resources.csv') }}">8 учебных комнат ↓</a>
+      <a class="day-link" href="{{ url_for('web.import_file', name='bookings.csv') }}">15 учебных бронирований ↓</a>
+      <p>Пустые шаблоны для ваших данных.</p>
+      <a class="day-link" href="{{ url_for('web.import_file', name='resources-template.csv') }}">Шаблон комнат ↓</a>
+      <a class="day-link" href="{{ url_for('web.import_file', name='bookings-template.csv') }}">Шаблон бронирований ↓</a>
+      <p>В примерах день задаётся смещением от даты импорта. Для своих встреч можно указать дату YYYY-MM-DD.</p>
+    </aside>
+  </div>
+{% endblock %}

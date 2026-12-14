@@ -1,0 +1,91 @@
+{#
+  Карточка брони: время, инициатор, контакт, число участников и цель.
+  Текущее состояние приходит из services.booking_state и управляет доступными действиями.
+#}{% extends 'base.html' %}{% from 'macros.html' import status with context %}
+{% block title %}Бронирование #{{ booking.id }} — Roomly{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('web.bookings') }}">← Журнал бронирований</a>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">БРОНИРОВАНИЕ #{{ booking.id }}</p>
+      <h1>
+        {{ booking.resource_name }}<span class="yellow-dot">.</span>
+      </h1>
+      <p class="subtitle">
+        {{ 'Переговорная комната' if booking.kind == 'room' else 'Рабочее место' }} · {{ booking.capacity }} чел. вместимость
+      </p>
+    </div>
+    {{ status(booking) }}
+  </div>
+  <div class="detail-layout">
+    <section class="detail-card">
+      <div class="detail-time">
+        <div>
+          <span class="eyebrow">{{ booking.local_date|ru_date }} {{ booking.local_date[:4] }}</span>
+          <h2>
+            {{ booking.start_at|clock }} <span>—</span> {{ booking.end_at|clock }}
+          </h2>
+          <p>Московское время · UTC+3</p>
+        </div>
+        <span class="detail-symbol">→</span>
+      </div>
+{#
+  Подробные сведения выводятся с автоматическим экранированием пользовательского текста Jinja.
+#}      <dl class="details">
+        <div>
+          <dt>Инициатор</dt>
+          <dd>
+            {{ booking.organizer }}
+          </dd>
+        </div>
+        <div>
+          <dt>Контакт</dt>
+          <dd>
+            {{ booking.contact }}
+          </dd>
+        </div>
+        <div>
+          <dt>Число участников</dt>
+          <dd>
+            {{ booking.participants }} чел.
+          </dd>
+        </div>
+        <div>
+          <dt>Цель</dt>
+          <dd class="preserve-lines">
+            {{ booking.purpose }}
+          </dd>
+        </div>
+        <div>
+          <dt>Создано</dt>
+          <dd>
+            {{ booking.created_at[:10]|ru_date }} {{ booking.created_at[:4] }}, {{ booking.created_at|clock }} МСК
+          </dd>
+        </div>
+      </dl>
+{#
+  Изменение и отмена предлагаются только для предстоящей действующей встречи; сервер проверяет это ещё раз.
+#}      {% if state[0] == 'upcoming' %}
+        <div class="detail-actions">
+          <a class="button dark"
+             href="{{ url_for('web.booking_form',booking_id=booking.id) }}">Изменить бронь →</a>
+          <form method="post"
+                action="{{ url_for('web.booking_cancel',booking_id=booking.id) }}"
+                data-confirm="Отменить бронирование «{{ booking.resource_name }}»? Интервал снова станет доступен.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="button danger-outline">Отменить бронь</button>
+          </form>
+        </div>
+      {% endif %}
+    </section>
+    <aside class="detail-side">
+      <span>▦</span>
+      <h2>Всё по плану.</h2>
+      <p>
+        {{ 'Этот интервал снова доступен для новых встреч.' if state[0] == 'cancelled' else 'Посмотрите расписание всех комнат на этот день.' }}
+      </p>
+      <a class="button secondary"
+         href="{{ url_for('web.calendar',date=booking.local_date) }}">Календарь дня →</a>
+    </aside>
+  </div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{#
+  Общая форма новой брони и редактирования. views.booking_form передаёт активные комнаты
+  и введённые значения; services.save_booking проверяет правила перед записью в SQLite.
+#}{% extends 'base.html' %}{% from 'macros.html' import input, error, time_select, empty %}
+{% block title %}{{ 'Изменить бронирование' if booking else 'Новая бронь' }} — Roomly{% endblock %}
+{% block content %}
+  <a class="back-link"
+     href="{{ url_for('web.booking_detail',booking_id=booking.id) if booking else url_for('web.search') }}">← {{ 'Карточка брони' if booking else 'Поиск пространства' }}</a>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ВРЕМЯ ДЛЯ ВАШИХ ПЛАНОВ</p>
+      <h1>
+        {{ 'Изменить бронирование' if booking else 'Новая бронь' }}<span class="yellow-dot">.</span>
+      </h1>
+      <p class="subtitle">Все детали встречи в одном месте. Время указано по Москве.</p>
+    </div>
+  </div>
+{#
+  Без активных комнат вместо формы предлагается сначала создать пространство.
+#}  {% if not resources %}
+    {{ empty('Сначала добавьте комнату', 'Для бронирования нужна хотя бы одна активная комната.', url_for('web.resource_form') , 'Добавить комнату') }}
+  {% else %}
+    <div class="form-layout">
+{#
+  CSRF защищает отправку, а novalidate позволяет серверу показать полный набор ошибок формы.
+#}      <form method="post" class="form-panel" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if errors.get('form') %}<div class="flash error" role="alert">{{ errors.form }}</div>{% endif %}
+        <h2>Пространство и время</h2>
+        <p class="form-intro">Поля со звёздочкой обязательны.</p>
+        <div class="field">
+          <label for="resource_id">
+            Комната<span class="required">*</span>
+          </label>
+          <select id="resource_id"
+                  name="resource_id"
+                  required
+                  {% if errors.get('resource_id') %}aria-invalid="true" aria-describedby="error-resource_id"{% endif %}>
+            <option value="">Выберите пространство</option>
+{#
+  Список содержит активные переговорные и рабочие места с их вместимостью.
+#}            {% for resource in resources %}
+              <option value="{{ resource.id }}"
+                      {{ 'selected' if form.get("resource_id") |string == resource.id|string }}>{{ resource.name }} · {{ 'комната' if resource.kind == 'room' else 'рабочее место' }} · {{ resource.capacity }} чел.
+              </option>
+            {% endfor %}
+          </select>
+          {{ error(errors,'resource_id') }}
+        </div>
+        <div class="form-row">
+          {{ input(form, errors, 'date', 'Дата', 'date') }}{{ input(form, errors, 'participants', 'Число участников', 'number', min='1') }}
+        </div>
+        <div class="form-row">
+          {{ time_select(form, errors, 'start', 'Начало, МСК', time_slots[:-1]) }}{{ time_select(form, errors, 'end', 'Окончание, МСК', time_slots[1:]) }}
+        </div>
+        <div class="form-divider"></div>
+{#
+  Имя, контакт и цель сохраняются вместе с выбранной комнатой и временем.
+#}        <h2>Детали бронирования</h2>
+        <div class="form-row">
+          {{ input(form, errors, 'organizer', 'Имя инициатора', placeholder='Имя и фамилия', max_length=100) }}{{ input(form, errors, 'contact', 'Контакт', placeholder='Email или телефон') }}
+        </div>
+        <div class="field">
+          <label for="purpose">
+            Цель бронирования<span class="required">*</span>
+          </label>
+          <textarea name="purpose"
+                    id="purpose"
+                    rows="3"
+                    required
+                    maxlength="500"
+                    placeholder="Например, обсуждение нового проекта"
+                    {% if errors.get('purpose') %}aria-invalid="true" aria-describedby="error-purpose"{% endif %}>{{ form.get('purpose','') }}</textarea>{{ error(errors,'purpose') }}
+        </div>
+        <div class="form-actions">
+          <a class="button secondary"
+             href="{{ url_for('web.booking_detail',booking_id=booking.id) if booking else url_for('web.search') }}">Отмена</a>
+          <button class="button primary" type="submit">
+            {{ 'Сохранить изменения' if booking else 'Подтвердить бронь' }} <span>→</span>
+          </button>
+        </div>
+      </form>
+      <aside class="form-aside">
+        <span class="aside-symbol">◷</span>
+        <h2>
+          Место зарезервировано.
+          <br>
+          Можно начинать.
+        </h2>
+        <p>Проверьте дату, время и участников перед подтверждением.</p>
+        <div class="aside-rule">
+          <strong>08:00 — 20:00</strong>Рабочее окно · шаг 30 минут
+          <br>
+          Одна бронь в пределах одного дня
+        </div>
+        <p class="small">
+          Если пространство займут во время заполнения формы, система предложит выбрать другой интервал.
+        </p>
+      </aside>
+    </div>
+  {% endif %}
+{% endblock %}

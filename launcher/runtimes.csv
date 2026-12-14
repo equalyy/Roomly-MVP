@@ -1,0 +1,8 @@
+target,filename,sha256
+windows-x86_64,cpython-3.12.16+20261124-x86_64-pc-windows-msvc-install_only.tar.gz,8152ff5b6c6c044ddbbaa3531dda59cb9ce5bd6cb670d4c9ac2e3ab91afa8778
+windows-aarch64,cpython-3.12.16+20261124-aarch64-pc-windows-msvc-install_only.tar.gz,f1c1944f9eb00be38022fcb64fcf7b985e482c0adea3071e06f4201206e1e480
+windows-i686,cpython-3.12.16+20261124-i686-pc-windows-msvc-install_only.tar.gz,dafe2600ead14863b787b6e927478dd1e26799c7b31f3c3b586722993fe117b9
+macos-x86_64,cpython-3.12.16+20261124-x86_64-apple-darwin-install_only.tar.gz,ccce24cfd3f56f62561d2c9480fcc567ca3a9bac68450cd73e11aeb631befa1f
+macos-aarch64,cpython-3.12.16+20261124-aarch64-apple-darwin-install_only.tar.gz,431b99a9c2cdd37ad9b06e425be0e520d2dbce0552abe454257abef592fe3634
+linux-x86_64,cpython-3.12.16+20261124-x86_64-unknown-linux-gnu-install_only.tar.gz,6774c7f49ee21c1723f7ac91961a5bf9f3ee3ae6e4d82ff58bd358958b546461
+linux-aarch64,cpython-3.12.16+20261124-aarch64-unknown-linux-gnu-install_only.tar.gz,2e6b3576f96d5b8861e4c265ea6db3d19eb24027bbd6c22f044544989444b20b

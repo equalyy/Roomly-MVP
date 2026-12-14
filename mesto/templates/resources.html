@@ -1,0 +1,64 @@
+{#
+  Справочник комнат и рабочих мест. views.resources передаёт записи и выбранный тип.
+  Отключённые пространства остаются видны для редактирования и сохранения истории.
+#}{% extends 'base.html' %}{% from 'macros.html' import resource_art, empty %}
+{% block title %}Комнаты — Roomly{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">СПРАВОЧНИК ПРОСТРАНСТВА</p>
+      <h1>
+        Комнаты<span class="yellow-dot">.</span>
+      </h1>
+      <p class="subtitle">Переговорные и рабочие места, которые можно забронировать.</p>
+    </div>
+    <a class="button primary" href="{{ url_for('web.resource_form') }}">＋ Добавить комнату</a>
+  </div>
+  <div class="section-heading">
+{#
+  Вкладки меняют GET-фильтр kind без изменения записей.
+#}    <div class="tabs">
+      {% for value,label in [('all','Все комнаты'),('room','Переговорные'),('desk','Рабочие места')] %}
+        <a href="{{ url_for('web.resources', kind=value) }}"
+           class="{{ 'active' if kind == value }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <span class="muted">{{ resources|length }} в справочнике</span>
+  </div>
+  {% if resources %}
+    <div class="resource-grid catalog-grid">
+{#
+  Каждая запись превращается в карточку с обложкой, вместимостью и действиями.
+#}      {% for resource in resources %}
+        <article class="resource-card {{ 'inactive-card' if not resource.active }}">
+          <div class="card-visual">
+            {{ resource_art(resource, photo_map.get(resource.id, [])) }}<span class="availability {{ 'busy' if not resource.active }}"><span></span>{{ 'Активен' if resource.active else 'Отключён' }}</span><span class="capacity-tag">{{ resource.capacity }} чел.</span>
+          </div>
+          <div class="card-content">
+            <div class="card-type">
+              {{ 'ПЕРЕГОВОРНАЯ' if resource.kind == 'room' else 'РАБОЧЕЕ МЕСТО' }} · #{{ resource.id }}
+            </div>
+            <h3>{{ resource.name }}</h3>
+            <p>{{ resource.description }}</p>
+            <div class="card-footer">
+              <a class="text-button"
+                 href="{{ url_for('web.resource_form', resource_id=resource.id) }}">Редактировать →</a>
+{#
+  Удаление защищено CSRF и общим окном data-confirm; история дополнительно защищена внешним ключом БД.
+#}              <form method="post"
+                    action="{{ url_for('web.resource_delete', resource_id=resource.id) }}"
+                    data-confirm="Удалить комнату «{{ resource.name }}»? Это действие нельзя отменить. Комната с историей бронирований сохранится.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="icon-button delete-button"
+                        aria-label="Удалить {{ resource.name }}"
+                        title="Удалить комнату">×</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    {{ empty('Пространство начинается здесь', 'Добавьте первую переговорную или рабочее место.', url_for('web.resource_form') , 'Добавить комнату') }}
+  {% endif %}
+{% endblock %}

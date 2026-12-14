@@ -1,0 +1,115 @@
+{#
+  Переиспользуемые компоненты Jinja: поля формы, ошибки, статусы, обложки и пустые списки.
+  Макросы вызываются из других шаблонов, чтобы разметка и доступность оставались единообразными.
+#}{#
+  Выводит ошибку конкретного поля; ID связывает сообщение с aria-describedby элемента ввода.
+#}{% macro error(errors, name) %}
+  {% if errors.get(name) %}<span class="field-error" id="error-{{ name }}">{{ errors[name] }}</span>{% endif %}
+{% endmacro %}
+{#
+  Универсальное поле ввода: берёт введённое значение из form и добавляет ограничения и ошибку.
+#}{% macro input(form, errors, name, label, type='text', required=true, placeholder='', max_length=150, min='') %}
+  <div class="field">
+    <label for="{{ name }}">
+      {{ label }}
+      {% if required %}<span class="required">*</span>{% endif %}
+    </label>
+    <input id="{{ name }}"
+           name="{{ name }}"
+           type="{{ type }}"
+           value="{{ form.get(name, '') }}"
+           {% if required %}required{% endif %}
+           {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+           {% if min %}min="{{ min }}"{% endif %}
+           {% if type == 'number' %}step="1"{% endif %}
+           maxlength="{{ max_length }}"
+           {% if errors.get(name) %}aria-invalid="true" aria-describedby="error-{{ name }}"{% endif %}>
+    {{ error(errors, name) }}
+  </div>
+{% endmacro %}
+{#
+  Выпадающий список допустимых получасовых интервалов из services.TIME_SLOTS.
+#}{% macro time_select(form, errors, name, label, slots) %}
+  <div class="field">
+    <label for="{{ name }}">
+      {{ label }}<span class="required">*</span>
+    </label>
+    <select name="{{ name }}"
+            id="{{ name }}"
+            required
+            {% if errors.get(name) %}aria-invalid="true" aria-describedby="error-{{ name }}"{% endif %}>
+      {% for slot in slots %}
+        <option value="{{ slot }}" {{ 'selected' if form.get(name) == slot }}>{{ slot }}
+        </option>
+      {% endfor %}
+    </select>
+    {{ error(errors, name) }}
+  </div>
+{% endmacro %}
+{#
+  Состояние вычисляется на сервере; техническое имя задаёт CSS-класс, русское — подпись.
+#}{% macro status(booking) %}
+  {% set state = booking_state(booking) %}<span class="status {{ state[0] }}"><span></span>{{ state[1] }}</span>
+{% endmacro %}
+{#
+  Рисунок интерьера создаётся HTML-элементами; параметры комнаты превращаются в CSS-классы.
+#}{% macro interior_art(resource) %}
+  <div class="resource-art {{ resource.kind }} theme-{{ (resource.id|default(0) ) % 3 }} interior-{{ resource.interior_theme|default("auto") }} table-{{ resource.table_size|default("large") }} shape-{{ resource.table_shape|default("rounded") }} board-{{ resource.board_kind|default("whiteboard") }} {{ 'without-plants' if resource.has_plants|default(1) |int == 0 }}"
+       aria-hidden="true">
+    <span class="art-grid"></span>
+    <div class="room-table">
+      <i class="chair c1"></i><i class="chair c2"></i><i class="chair c3"></i><i class="chair c4"></i><i class="chair c5"></i><i class="chair c6"></i><span class="table-center"></span>
+    </div>
+    <div class="desk-table">
+      <span class="monitor"></span><span class="keyboard"></span><span class="notebook"></span><i class="chair"></i>
+    </div>
+    <div class="art-plant">
+      <i></i><i></i><i></i>
+    </div>
+    <div class="presentation-board">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+{% endmacro %}
+{#
+  Галерея сохранённых фото: сервер отдаёт URL, а app.js переключает видимость снимков и счётчик.
+#}{% macro photo_gallery(photos, name) %}
+  <div class="photo-gallery"
+       data-gallery
+       role="group"
+       aria-label="Фотографии {{ name }}">
+    <div class="gallery-images">
+      {% for photo in photos %}
+        <img class="gallery-image"
+             src="{{ url_for('web.resource_photo', photo_id=photo.id) }}"
+             alt="{{ name }} — фото {{ loop.index }}"
+             loading="lazy"
+             {% if not loop.first %}hidden{% endif %}>
+      {% endfor %}
+    </div>
+    <div class="gallery-controls" {% if photos|length < 2 %}hidden{% endif %}>
+      <button type="button" class="gallery-prev" aria-label="Предыдущее фото">←</button>
+      <span class="gallery-counter">1 / {{ photos|length }}</span>
+      <button type="button" class="gallery-next" aria-label="Следующее фото">→</button>
+    </div>
+  </div>
+{% endmacro %}
+{#
+  Выбирает фотографии или готовый интерьер в зависимости от сохранённого режима комнаты.
+#}{% macro resource_art(resource, photos=()) %}
+  {% if resource.visual_mode|default('interior') == 'photos' and photos %}
+    {{ photo_gallery(photos, resource.name) }}
+  {% else %}
+    {{ interior_art(resource) }}
+  {% endif %}
+{% endmacro %}
+{#
+  Общее пустое состояние с пояснением и необязательной ссылкой действия.
+#}{% macro empty(title, text, link='', label='') %}
+  <div class="empty-state">
+    <span class="empty-icon">⊞</span>
+    <h3>{{ title }}</h3>
+    <p>{{ text }}</p>
+    {% if link %}<a class="button primary" href="{{ link }}">{{ label }} <span>→</span></a>{% endif %}
+  </div>
+{% endmacro %}

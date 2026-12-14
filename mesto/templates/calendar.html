@@ -1,0 +1,95 @@
+{#
+  Дневной календарь комнат. views.calendar готовит строки grid и объединённые интервалы.
+  Ширина занятой ячейки задаётся cell.span, свободная ведёт к форме новой брони.
+#}{% extends 'base.html' %}{% from 'macros.html' import error, empty %}
+{% block title %}Календарь комнат — Roomly{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ВЕСЬ ДЕНЬ НА ОДНОМ ЭКРАНЕ</p>
+      <h1>
+        Календарь комнат<span class="yellow-dot">.</span>
+      </h1>
+      <p class="subtitle">Нажмите на свободный интервал, чтобы забронировать время.</p>
+    </div>
+    <a class="button primary"
+       href="{{ url_for('web.booking_form',date=day.isoformat() ) }}">＋ Новая бронь</a>
+  </div>
+{#
+  Переход к соседнему дню или дате из GET-формы; крайние даты защищены сервером.
+#}  <div class="calendar-toolbar">
+    <div class="calendar-day-nav">
+      {% if previous %}<a class="icon-button"
+         aria-label="Предыдущий день"
+         href="{{ url_for('web.calendar',date=previous.isoformat() ) }}">←</a>{% endif %}
+      <h2>{{ day.isoformat() |ru_date }} {{ day.year }}</h2>
+      {% if following %}<a class="icon-button"
+         aria-label="Следующий день"
+         href="{{ url_for('web.calendar',date=following.isoformat() ) }}">→</a>{% endif %}<a class="button secondary small-button"
+   href="{{ url_for('web.calendar') }}">Сегодня</a>
+    </div>
+    <form method="get" class="date-form">
+      <label class="sr-only" for="date">Выберите дату</label>
+      <input type="date"
+             id="date"
+             name="date"
+             value="{{ day.isoformat() }}"
+             required>
+      <button class="button dark small-button">Показать</button>
+      {{ error(errors,'date') }}
+    </form>
+  </div>
+  <div class="calendar-meta">
+    <span>{{ booking_count }} действующих бронирований</span>
+    <div class="legend">
+      <span><i class="legend-free"></i>Свободно</span><span><i class="legend-booked"></i>Забронировано</span><span>МСК · 30 минут</span>
+    </div>
+  </div>
+  {% if grid %}
+    <div class="table-container calendar-container">
+      <table class="calendar-table">
+        <thead>
+          <tr>
+            <th class="resource-column">Пространство</th>
+            {% for slot in time_slots[:-1] %}<th>{{ slot }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+{#
+  Одна строка на комнату; ячейки уже подготовлены сервером с учётом длительности встреч.
+#}          {% for resource,cells in grid %}
+            <tr>
+              <th class="resource-column">
+                <strong>{{ resource.name }}</strong><span>{{ resource.capacity }} чел. · {{ ('комната' if resource.kind == 'room' else 'место') if resource.active else 'отключён' }}</span>
+              </th>
+{#
+  Занятая ячейка открывает бронь, свободная передаёт комнату и получасовой интервал в новую форму.
+#}              {% for cell in cells %}
+                <td colspan="{{ cell.span }}"
+                    class="calendar-cell {{ 'reserved' if cell.booking }}">
+                  {% if cell.booking %}
+                    <a class="calendar-booking"
+                       href="{{ url_for('web.booking_detail',booking_id=cell.booking.id) }}"
+                       title="{{ cell.booking.organizer }} · {{ cell.booking.purpose }}"><strong>{{ cell.booking.start_at|clock }}–{{ cell.booking.end_at|clock }}</strong><span>{{ cell.booking.organizer }}</span></a>
+                  {% elif resource.active and day.isoformat() ~ 'T' ~ cell.time ~ ':00+03:00' > now.isoformat() %}
+                    <a class="free-slot"
+                       aria-label="Забронировать {{ resource.name }} {{ cell.time }}–{{ cell.end }}"
+                       href="{{ url_for('web.booking_form',resource_id=resource.id,date=day.isoformat() ,start=cell.time,end=cell.end) }}"><span>+</span></a>
+                  {% else %}
+                    <span class="unavailable-slot"
+                          title="Прошедшее время или отключённая комната"></span>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="calendar-footnote">
+      Интервалы включают время начала и исключают время окончания. Отменённые бронирования доступны в журнале.
+    </p>
+  {% else %}
+    {{ empty('Календарь ждёт ваших пространств', 'Добавьте комнату, чтобы увидеть её расписание.', url_for('web.resource_form') , 'Добавить комнату') }}
+  {% endif %}
+{% endblock %}

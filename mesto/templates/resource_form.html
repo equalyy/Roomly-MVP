@@ -1,0 +1,213 @@
+{#
+  Создание и редактирование комнаты. views.resource_form передаёт form, errors и preview.
+  Обложка задаётся фотографиями либо параметрами интерьера; app.js обновляет предпросмотр.
+#}{% extends 'base.html' %}{% from 'macros.html' import input, error, interior_art, photo_gallery %}
+{% block title %}{{ 'Редактировать комнату' if resource else 'Новая комната' }} — Roomly{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('web.resources') }}">← Все комнаты</a>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">СПРАВОЧНИК ПРОСТРАНСТВА</p>
+      <h1>
+        {{ 'Редактировать комнату' if resource else 'Новая комната' }}<span class="yellow-dot">.</span>
+      </h1>
+      <p class="subtitle">Опишите пространство и укажите его вместимость.</p>
+    </div>
+  </div>
+  <div class="form-layout">
+{#
+  multipart/form-data передаёт вместе обычные поля и файлы; сервер повторно проверяет все значения.
+#}    <form method="post"
+          class="form-panel"
+          id="room-form"
+          enctype="multipart/form-data"
+          novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{#
+  Маркер нового редактора позволяет отличить снятый флажок растений от старой формы без этого поля.
+#}      <input type="hidden" name="visual_editor" value="1">
+      {% if errors.get('form') %}<div class="flash error" role="alert">{{ errors.form }}</div>{% endif %}
+      <h2>Характеристики</h2>
+      <p class="form-intro">Поля со звёздочкой обязательны.</p>
+      {{ input(form, errors, 'name', 'Название', placeholder='Например, переговорная «Фокус»', max_length=100) }}
+      <div class="form-row">
+        <div class="field">
+          <label for="kind">
+            Тип комнаты<span class="required">*</span>
+          </label>
+          <select id="kind" name="kind" required>
+            <option value="room" {{ 'selected' if form.get("kind") == 'room' }}>Переговорная комната
+            </option>
+            <option value="desk" {{ 'selected' if form.get("kind") == 'desk' }}>Рабочее место
+            </option>
+          </select>
+          {{ error(errors, 'kind') }}
+        </div>
+        {{ input(form, errors, 'capacity', 'Вместимость, чел.', 'number', min='1') }}
+      </div>
+      <div class="field">
+        <label for="description">
+          Описание<span class="required">*</span>
+        </label>
+        <textarea id="description"
+                  name="description"
+                  required
+                  maxlength="1000"
+                  rows="4"
+                  placeholder="Что важно знать об этом пространстве?"
+                  {% if errors.get('description') %}aria-invalid="true" aria-describedby="error-description"{% endif %}>{{ form.get('description','') }}</textarea>{{ error(errors,'description') }}
+      </div>
+{#
+  Переключатель visual_mode выбирает загрузку снимков или настройку готового интерьера.
+#}      <section class="visual-editor" aria-labelledby="visual-title">
+        <div class="form-divider"></div>
+        <h2 id="visual-title">Обложка комнаты</h2>
+        <div class="visual-mode-picker"
+             role="group"
+             aria-label="Способ оформления комнаты">
+          <label>
+            <input type="radio"
+                   name="visual_mode"
+                   value="interior"
+                   {{ 'checked' if preview.visual_mode == 'interior' }}><span><strong>Готовый интерьер</strong><small>Настройте фон и детали</small></span>
+          </label>
+          <label>
+            <input type="radio"
+                   name="visual_mode"
+                   value="photos"
+                   {{ 'checked' if preview.visual_mode == 'photos' }}><span><strong>Фотографии</strong><small>До трёх снимков комнаты</small></span>
+          </label>
+        </div>
+        {{ error(errors, 'visual_mode') }}
+{#
+  Предпросмотр использует те же макросы, что и карточки каталога, чтобы оформление совпадало.
+#}        <div class="room-preview">
+          <div id="interior-preview"
+               {% if preview.visual_mode == 'photos' %}hidden{% endif %}>{{ interior_art(preview) }}</div>
+          <div id="photo-preview"
+               {% if preview.visual_mode != 'photos' %}hidden{% endif %}>
+            {{ photo_gallery(photo_map.get(resource.id, []) if resource else [], 'Предпросмотр комнаты') }}
+            <div class="photo-empty"
+                 {% if resource and photo_map.get(resource.id) %}hidden{% endif %}>
+              <span>＋</span>
+              <p>Выберите фотографии комнаты</p>
+            </div>
+          </div>
+          <span class="preview-label">Предпросмотр обложки</span>
+        </div>
+{#
+  Имена полей совпадают с VISUAL_CHOICES в visuals.py и CSS-классами в macros.interior_art.
+#}        <div id="interior-options"
+             {% if preview.visual_mode == 'photos' %}hidden{% endif %}>
+          <fieldset class="background-picker">
+            <legend>Задний фон</legend>
+            <div class="background-options">
+              {% for value, label in [('auto','Авто'),('sand','Песочный'),('sage','Шалфей'),('stone','Каменный'),('graphite','Графит')] %}
+                <label>
+                  <input type="radio"
+                         name="interior_theme"
+                         value="{{ value }}"
+                         {{ 'checked' if preview.interior_theme == value }}><span class="background-swatch swatch-{{ value }}"></span><span>{{ label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            {{ error(errors, 'interior_theme') }}
+          </fieldset>
+          <div class="form-row">
+            <div class="field">
+              <label for="table_size">Размер стола</label>
+              <select id="table_size" name="table_size">
+                <option value="large" {{ 'selected' if preview.table_size == 'large' }}>Большой
+                </option>
+                <option value="small" {{ 'selected' if preview.table_size == 'small' }}>Маленький
+                </option>
+              </select>
+              {{ error(errors, 'table_size') }}
+            </div>
+            <div class="field">
+              <label for="table_shape">Форма стола</label>
+              <select id="table_shape" name="table_shape">
+                {% for value, label in [('rounded','Со скруглением'),('rectangular','Прямоугольный'),('round','Круглый')] %}
+                  <option value="{{ value }}" {{ 'selected' if preview.table_shape == value }}>{{ label }}
+                  </option>
+                {% endfor %}
+              </select>
+              {{ error(errors, 'table_shape') }}
+            </div>
+          </div>
+          <div class="field">
+            <label for="board_kind">Доска для презентаций</label>
+            <select id="board_kind" name="board_kind">
+              {% for value, label in [('whiteboard','Маркерная доска'),('screen','Электронная доска'),('none','Без доски')] %}
+                <option value="{{ value }}" {{ 'selected' if preview.board_kind == value }}>{{ label }}
+                </option>
+              {% endfor %}
+            </select>
+            {{ error(errors, 'board_kind') }}
+          </div>
+          <label class="checkbox plants-option">
+            <input type="checkbox"
+                   name="has_plants"
+                   value="1"
+                   {{ 'checked' if preview.has_plants|int == 1 }}>Добавить растения
+          </label>
+        </div>
+{#
+  Сохранённые снимки можно отметить на удаление; новые файлы отправятся вместе с формой.
+#}        <div id="photo-options"
+             {% if preview.visual_mode != 'photos' %}hidden{% endif %}>
+          {% if resource and photo_map.get(resource.id) %}
+            <div class="saved-photos">
+              {% for photo in photo_map[resource.id] %}
+                <label class="saved-photo">
+                  <img src="{{ url_for('web.resource_photo', photo_id=photo.id) }}"
+                       alt="Сохранённое фото {{ loop.index }}"
+                       data-saved-photo="{{ photo.id }}">
+                  <span><input type="checkbox"
+       name="remove_photos"
+       value="{{ photo.id }}"
+       {{ 'checked' if photo.id in selected_removals }}>Удалить фото {{ loop.index }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div class="field">
+            <label for="photos">Загрузить фотографии</label>
+            <input type="file"
+                   id="photos"
+                   name="photos"
+                   accept="image/jpeg,image/png,image/webp"
+                   multiple
+                   aria-describedby="photo-hint{% if errors.get('photos') %} error-photos{% endif %}"
+                   {% if errors.get('photos') %}aria-invalid="true"{% endif %}>
+            <span class="photo-hint" id="photo-hint">До 3 фото · JPEG, PNG, WebP · до 5 МБ каждое</span>{{ error(errors, 'photos') }}<span class="field-error" id="photo-client-error" role="alert"></span>
+          </div>
+        </div>
+      </section>
+{#
+  Отключение скрывает комнату из поиска, сохраняя её сведения и историю бронирований.
+#}      <label class="checkbox active-checkbox">
+        <input type="checkbox"
+               name="active"
+               value="1"
+               {{ 'checked' if form.get("active") |string == '1' }}><span>Доступна для бронирования<small>Отключённая комната сохраняет историю, поиск её скрывает.</small></span>
+      </label>
+      <div class="form-actions">
+        <a class="button secondary" href="{{ url_for('web.resources') }}">Отмена</a>
+        <button class="button primary" type="submit">
+          Сохранить комнату <span>→</span>
+        </button>
+      </div>
+    </form>
+    <aside class="form-aside">
+      <span class="aside-symbol">⊞</span>
+      <h2>
+        У каждого места
+        <br>
+        свои возможности.
+      </h2>
+      <p>Для рабочего места вместимость всегда равна одному человеку. У переговорной — от одного и больше.</p>
+      <div class="aside-rule">Вместимость нельзя уменьшить ниже числа участников существующей незавершённой брони.</div>
+    </aside>
+  </div>
+{% endblock %}
